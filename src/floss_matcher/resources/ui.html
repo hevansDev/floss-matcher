@@ -1,41 +1,48 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Floss Matcher</title>
 <style>{{CSS}}</style></head>
 <body>
 <header class="bar bar-nav"><h1 class="title" id="ttl">Match</h1></header>
-<nav class="bar bar-tab">
- <a class="tab-item active" data-tab="match"><span class="icon icon-search"></span><span class="tab-label">Match</span></a>
- <a class="tab-item" data-tab="threads"><span class="icon icon-star"></span><span class="tab-label">My threads</span></a>
- <a class="tab-item" data-tab="pattern"><span class="icon icon-pages"></span><span class="tab-label">Pattern</span></a>
- <a class="tab-item" data-tab="compare"><span class="icon icon-list"></span><span class="tab-label">Compare</span></a>
- <a class="tab-item" data-tab="sources"><span class="icon icon-info"></span><span class="tab-label">Sources</span></a>
+<nav class="bar bar-tab" role="tablist" aria-label="Sections">
+ <a class="tab-item active" data-tab="match" role="tab" tabindex="0" aria-controls="p-match" aria-selected="true"><span class="icon icon-search"></span><span class="tab-label">Match</span></a>
+ <a class="tab-item" data-tab="threads" role="tab" tabindex="0" aria-controls="p-threads" aria-selected="false"><span class="icon icon-star"></span><span class="tab-label">My stash</span></a>
+ <a class="tab-item" data-tab="pattern" role="tab" tabindex="0" aria-controls="p-pattern" aria-selected="false"><span class="icon icon-pages"></span><span class="tab-label">Pattern</span></a>
+ <a class="tab-item" data-tab="compare" role="tab" tabindex="0" aria-controls="p-compare" aria-selected="false"><span class="icon icon-list"></span><span class="tab-label">Compare</span></a>
+ <a class="tab-item" data-tab="sources" role="tab" tabindex="0" aria-controls="p-sources" aria-selected="false"><span class="icon icon-info"></span><span class="tab-label">Sources</span></a>
 </nav>
-<div class="content">
+<div class="content" role="main">
 
-<div class="page on" id="p-match">
- <div class="pad"><div class="segmented-control" id="brand">
-  <a class="control-item active" data-b="dmc">DMC</a><a class="control-item" data-b="anchor">Anchor</a></div></div>
+<div class="page on" id="p-match" role="tabpanel">
+ <div class="pad"><div class="segmented-control" id="brand" role="group" aria-label="Brand of the thread to match">
+  <a class="control-item active" data-b="dmc" role="button" tabindex="0" aria-pressed="true">DMC</a><a class="control-item" data-b="anchor" role="button" tabindex="0" aria-pressed="false">Anchor</a><a class="control-item" data-b="cosmo" role="button" tabindex="0" aria-pressed="false">Cosmo</a><a class="control-item" data-b="madeira" role="button" tabindex="0" aria-pressed="false">Madeira</a></div></div>
  <div class="pad" style="padding-top:0"><input type="text" id="code" list="codes" placeholder="Thread number, e.g. 310" autocomplete="off">
   <input type="text" id="hexin" placeholder="…or a hex colour, e.g. #a10c39" autocomplete="off" style="margin-bottom:0"></div>
  <div class="err" id="cmsg"></div>
  <datalist id="codes"></datalist>
  <div class="tgt" id="tgt1"></div>
- <div class="sel"><div><select id="show"><option value="both">DMC + Anchor</option><option value="dmc">DMC only</option><option value="anchor">Anchor only</option><option value="mine">My threads only</option></select></div>
+ <div class="sel"><div><select id="show"><option value="both">All brands</option><option value="dmc">DMC only</option><option value="anchor">Anchor only</option><option value="cosmo">Cosmo only</option><option value="madeira">Madeira only</option><option value="mine">My stash only</option></select></div>
   <div><select id="n"><option>12</option><option selected>24</option><option>48</option><option>96</option><option value="9999">All</option></select></div></div>
+ <div class="hd hh">Closest matches <button class="helpq" aria-expanded="false" aria-controls="h-match" aria-label="Help: how matches are shown"><span>?</span></button></div>
+ <div class="helptxt" id="h-match" hidden>Each match shows two swatches side by side, your target on the left and the match on the right, with a word describing how close they are. The closer the two halves look, the better the match. Tap a row to search from that thread, ☆ to add it to your stash, and + to add it to Compare. Anchor, Cosmo and Madeira colours come from published colour cards, so always check against the real skein.</div>
  <div id="res"></div>
 </div>
 
-<div class="page" id="p-threads">
- <div class="hd">Add threads you own</div>
+<div class="page" id="p-threads" role="tabpanel">
+ <div class="hd hh">Add threads you own <button class="helpq" aria-expanded="false" aria-controls="h-add" aria-label="Help: adding threads"><span>?</span></button></div>
+ <div class="helptxt" id="h-add" hidden>Separate several with commas, and add x3 for several skeins (dmc 310 x3). Adding a thread you already have adds to its skein count. A number used by only one brand needs no prefix; otherwise write dmc, anchor, cosmo or madeira. You can also tap the star next to any result on the Match tab. Saved automatically on this device.</div>
  <div class="pad" style="background:#fff;padding-bottom:4px">
   <input type="text" id="tin" placeholder="dmc 310, anchor 403, dmc 321" autocomplete="off">
-  <button class="btn btn-primary btn-block" id="tadd" style="margin:0 0 6px">Add to my threads</button>
-  <div class="err" id="terr" style="display:none;padding-left:0"></div>
-  <p style="color:#6d6d72;font-size:12px;margin:6px 0">Separate several with commas, and add x3 for several skeins (dmc 310 x3). Adding a thread you already have adds to its skein count. A number used by only one brand needs no prefix; otherwise write dmc or anchor. You can also tap the star next to any result on the Match tab. Saved automatically on this Mac.</p></div>
+  <button class="btn btn-primary btn-block" id="tadd" style="margin:0 0 6px">Add to my stash</button>
+  <button class="btn btn-outlined btn-block" id="timp" style="margin:0 0 6px">Import from a CSV file…</button>
+  <div class="err" id="terr" role="alert" style="display:none;padding-left:0"></div>
+  <div class="note" id="texpmsg" role="status" aria-live="polite" style="display:none;padding:4px 0 6px"></div>
+</div>
  <details id="boxmenu" class="submenu"><summary>Box locations &amp; organisation <span class="chev">›</span></summary>
  <div class="pad" style="background:#fff;padding-bottom:10px">
+  <div class="hh" style="margin-bottom:4px"><b>Your boxes</b><button class="helpq" aria-expanded="false" aria-controls="h-box" aria-label="Help: your boxes"><span>?</span></button></div>
+  <div class="helptxt" id="h-box" hidden>Compartments are lettered by row and numbered across, so A1 is top left and C6 is bottom right. “Spare per compartment” leaves that many bobbin spaces empty in each compartment so you can add new threads later without re-filing. Changing these settings doesn’t move locations you’ve already set.</div>
   <div style="display:flex;gap:8px;margin-bottom:6px">
    <div style="flex:1"><label style="font-size:12px;color:#6d6d72">Boxes you have</label><input type="number" id="bnbox" min="1" max="99" value="1" style="margin:0"></div>
    <div style="flex:1"><label style="font-size:12px;color:#6d6d72">Compartments across</label><input type="number" id="bcols" min="1" max="30" value="6" style="margin:0"></div>
@@ -44,71 +51,97 @@
   <div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-end">
    <div style="flex:1"><label style="font-size:12px;color:#6d6d72">Spare per compartment</label><input type="number" id="bspare" min="0" max="49" value="0" style="margin:0"></div>
    <label style="flex:1;font-size:13px;color:#000;margin:0 0 8px"><input type="checkbox" id="bsplit" checked style="width:auto;display:inline;margin:0 6px 0 0;height:auto">New compartment for each colour family</label></div>
-  <p style="color:#6d6d72;font-size:12px;margin:0 0 8px">Compartments are lettered by row and numbered across, so A1 is top left and C6 is bottom right. Changing these doesn’t move locations you’ve already set.</p>
+
   <select id="bmode" style="margin-bottom:8px"><option value="fam-num">Colour family, then number (Anchor beside its DMC)</option><option value="rainbow">Rainbow colour order</option><option value="brand-num">Brand, then number</option></select>
   <button class="btn btn-outlined btn-block" id="bplan" style="margin:0">Suggest a box layout</button>
   <div id="bplanout"></div></div>
  </details>
- <div class="hd" id="thd">My threads</div>
- <div class="sel"><div style="flex:1"><select id="tbox" aria-label="Filter by box"></select></div><div style="flex:2"><select id="tsort" aria-label="Sort my threads">
+ <div class="hd" id="thd">My stash</div>
+ <div class="pad" style="background:#efeff4;padding-bottom:0"><input type="search" id="tfind" aria-label="Search my stash by number, name or location" placeholder="Search my stash: number, name, box" autocomplete="off" style="margin:0"></div>
+ <div class="sel"><div style="flex:1"><select id="tbox" aria-label="Filter by box"></select></div><div style="flex:2"><select id="tsort" aria-label="Sort my stash">
   <option value="date-new">Date added: newest first</option><option value="date-old">Date added: oldest first</option>
   <option value="num">Number: low to high</option><option value="num-desc">Number: high to low</option>
   <option value="colour">Colour: rainbow order</option><option value="light">Lightness: dark to light</option><option value="light-desc">Lightness: light to dark</option>
   <option value="brand">Brand, then number</option><option value="loc">Location: box, then slot</option><option value="qty">Skeins: most first</option><option value="name">Name: A to Z</option></select></div></div>
  <div id="tres"></div>
- <div class="pad" id="tclrw" style="display:none"><button class="btn btn-primary btn-outlined btn-block" id="texp">Export collection as CSV</button><div class="note" id="texpmsg" style="display:none;padding:4px 0 10px;font-size:13px"></div><button class="btn btn-negative btn-outlined btn-block" id="tclr">Remove all</button></div>
+ <div class="pad" id="tclrw" style="display:none"><button class="btn btn-primary btn-outlined btn-block" id="texp">Export collection as CSV</button><div class="note" id="texpmsg2" role="status" aria-live="polite" style="display:none;padding:4px 0 10px"></div><button class="btn btn-negative btn-outlined btn-block" id="tclr">Remove all</button></div>
 </div>
 
-<div class="page" id="p-pattern">
+<div class="page" id="p-pattern" role="tabpanel">
  <div class="hd">Pattern threads</div>
  <div class="pad" style="background:#fff;padding-bottom:6px">
   <input type="text" id="pname" placeholder="Pattern name (optional)" autocomplete="off">
   <textarea id="ptxt" rows="4" placeholder="dmc 310, 321, 666, 3799 …&#10;One per line or separated by commas. Quantities and notes after the number are ignored."></textarea>
   <div style="display:flex;gap:8px;margin-bottom:8px">
-   <div style="flex:1"><label style="font-size:12px;color:#6d6d72">Numbers with no brand are</label><select id="pbr"><option value="dmc">DMC</option><option value="anchor">Anchor</option></select></div>
-   <div style="flex:1"><label style="font-size:12px;color:#6d6d72">Close means ΔE up to</label><select id="pthr"><option value="3">3 · near match</option><option value="6" selected>6 · very close</option><option value="10">10 · close</option></select></div></div>
-  <button class="btn btn-primary btn-block" id="pgo" style="margin:0 0 8px">Check against my threads</button>
+   <div style="flex:1"><label style="font-size:12px;color:#6d6d72">Numbers with no brand are</label><select id="pbr"><option value="dmc">DMC</option><option value="anchor">Anchor</option><option value="cosmo">Cosmo</option><option value="madeira">Madeira</option></select></div>
+   <div style="flex:1"><div class="hh"><label for="pthr" style="font-size:13px;color:#595959">How close counts as a match</label><button class="helpq" aria-expanded="false" aria-controls="h-thr" aria-label="Help: how close counts as a match"><span>?</span></button></div><select id="pthr"><option value="3">Near match only</option><option value="6" selected>Very close or better</option><option value="10">Close or better</option></select><div class="helptxt" id="h-thr" hidden>Pick how forgiving the check is. “Near match only” accepts shades you could barely tell apart side by side; “Close or better” also accepts shades that are similar but visibly different. A thread that doesn’t reach your chosen level is flagged as having no close match.</div></div></div>
+  <button class="btn btn-primary btn-block" id="pgo" style="margin:0 0 8px">Check against my stash</button>
   <div style="display:flex;gap:8px"><button class="btn btn-outlined btn-block" id="psave" style="margin:0">Save pattern</button>
   <button class="btn btn-outlined btn-block" id="pclr" style="margin:0">Clear</button></div></div>
  <div id="pats"></div>
+ <div class="note" id="pshopmsg" role="status" aria-live="polite" style="display:none"></div>
  <div id="pres"></div>
 </div>
 
-<div class="page" id="p-compare">
+<div class="page" id="p-compare" role="tabpanel">
  <div class="tgt" id="tgt2"></div>
- <div class="hd">Add colours to compare</div>
+ <div class="hd hh">Add colours to compare <button class="helpq" aria-expanded="false" aria-controls="h-cmp" aria-label="Help: comparing colours"><span>?</span></button></div>
+ <div class="helptxt" id="h-cmp" hidden>Add several at once by separating them with commas, for example #b02040, dmc 321, anchor 19. They are listed with the closest to your target colour first.</div>
  <div class="pad" style="background:#fff;padding-bottom:4px">
   <input type="text" id="cin" placeholder="#b02040, dmc 321, anchor 19" autocomplete="off">
   <div style="display:flex;gap:8px"><button class="btn btn-primary btn-block" id="cadd" style="margin:0">Add</button>
   <button class="btn btn-negative btn-outlined btn-block" id="cclr" style="margin:0">Clear all</button></div>
   <div class="err" id="cerr" style="display:none;padding-left:0"></div>
-  <p style="color:#6d6d72;font-size:12px;margin:8px 0 6px">Add several at once by separating them with commas. Closest to the target comes first.</p></div>
+</div>
  <div class="hd" id="chd" style="display:none">Closest first</div>
  <div id="cres"></div>
 </div>
 
-<div class="page" id="p-sources">
+<div class="page" id="p-sources" role="tabpanel">
  <div class="hd">Colour data</div>
  <div class="src"><b>DMC reference colours</b>
-  Hex values and shade names for 456 DMC threads, plus DMC to Anchor cross-reference codes.
+  Hex values and shade names for 456 DMC shades, plus DMC to Anchor cross-reference codes. DMC’s newer shades 01 to 35 come from Embroiderly (below).
   <small>HoangEditor/embroidery-floss-matcher · backend/colors.json · github.com/HoangEditor/embroidery-floss-matcher</small>
   <em>No licence declared in the repository.</em></div>
  <div class="src"><b>DMC to Anchor cross-reference</b>
-  A second, larger set of paired DMC and Anchor numbers, used for 338 of the 426 Anchor numbers covered.
+  A second, larger set of paired DMC and Anchor numbers, used for 338 of the 445 Anchor numbers covered.
   <small>ljcortesr/colorPalette · Palette.js · github.com/ljcortesr/colorPalette</small>
   <em>No licence declared in the repository.</em></div>
+ <div class="src"><b>DMC shades 01 to 35</b>
+  Colour values and names for DMC’s newer shades 01 to 35. They were sampled from a colour card, so they were measured differently from the other DMC values, and can sit slightly apart from them.
+  <small>Embroiderly · app/public/palettes/DMC.embpal · github.com/embroidery-space/embroiderly</small>
+  <em>Embroiderly is licensed GPL-3.0.</em></div>
+ <div class="src"><b>Cosmo colour values</b>
+  Colour values for 500 Cosmo (Lecien) stranded cotton shades, sampled from the 2020 Cosmo colour card. The source has no shade names, so Cosmo threads show a number only.
+  <small>tallcoleman/CosmoToRGB · Cosmo_2020–500.csv · github.com/tallcoleman/CosmoToRGB</small>
+  <em>MIT licence.</em></div>
+ <div class="src"><b>Madeira colour values</b>
+  Colour values and names for 369 Madeira stranded cotton shades. Madeira numbers are shown with their leading zero, for example 0101; typing 101 finds the same shade.
+  <small>Embroiderly · app/public/palettes/Madeira.embpal · github.com/embroidery-space/embroiderly</small>
+  <em>Embroiderly is licensed GPL-3.0.</em></div>
+ <div class="src"><b>Anchor colour values</b>
+  Colour values and names for 444 Anchor stranded cotton shades, including numbers 241, 830 and 1046. These are the Anchor swatches you see in this app. They were sampled from a colour card, not measured from skeins, so they can differ a little from the thread in your hand.
+  <small>Embroiderly · app/public/palettes/Anchor.embpal · github.com/embroidery-space/embroiderly</small>
+  <em>Embroiderly is licensed GPL-3.0.</em></div>
  <div class="src"><b>Anchor names and extra cross-references</b>
-  Anchor shade names, and a DMC equivalent for 88 more Anchor numbers (such as 335, charted against DMC 606), found by matching Ink/Stitch’s Anchor and DMC palettes. Only the pairings and names were used; swatch colours still come from the DMC hex values above.
+  Anchor shade names, and a DMC equivalent for 88 more Anchor numbers (such as 335, which converts to DMC 606), found by matching Ink/Stitch’s Anchor and DMC palettes. The pairings are shown as “equivalent: DMC …” and the names are used where available. Swatch colours do not come from this source.
   <small>Ink/Stitch · palettes/InkStitch Anchor.gpl and InkStitch DMC.gpl · github.com/inkstitch/inkstitch</small>
   <em>Ink/Stitch is licensed GPL-3.0.</em></div>
  <div class="src"><b>DMC and Anchor</b>
-  DMC is a trademark of DMC; Anchor is a trademark of Coats. Thread names, numbers and colours belong to their owners. This app is not affiliated with or endorsed by either company.</div>
+  DMC is a trademark of DMC; Anchor is a trademark of Coats; Cosmo is a trademark of Lecien; Madeira is a trademark of Madeira. Thread names, numbers and colours belong to their owners. This app is not affiliated with or endorsed by any of these companies.</div>
  <div class="hd">How Anchor colours are shown</div>
- <div class="src">No measured Anchor hex values were available. Each Anchor swatch is the colour of the DMC shade it is charted against (shown as “≈ DMC …”). Where several DMC shades map to one Anchor number, the most central one is used. Always check against the physical skein.</div>
+ <div class="src">Anchor swatches use colour values sampled from a published colour card (see Anchor colour values above), so Anchor and DMC are compared on their own colours. Anchor 389 is not in that source, so its swatch is the colour of the DMC shade it converts to. “Equivalent: DMC …” is the shade a conversion chart gives, which can differ from the closest colour match. Always check against the physical skein.</div>
  <div class="hd">Method</div>
+ <div class="src"><b>How matches are scored</b>
+  Every match is given a score called ΔE (“delta E”): the smaller it is, the closer the two colours look. The app shows your target and each match as two swatches side by side, with a word instead of a number: identical, near match, very close, close, similar or different.
+  <small>Tick “Show ΔE numbers” under Display below if you want the raw scores.</small></div>
  <div class="src"><b>CIEDE2000 colour difference (ΔE)</b>
   Sharma, Wu and Dalal, “The CIEDE2000 Color-Difference Formula”, Color Research and Application 30(1), 2005. Colours are converted from sRGB to CIE Lab using D65.
   <small>Lower ΔE is closer. Under about 3 is hard to tell apart side by side.</small></div>
+ <div class="hd">Display</div>
+ <div class="hd" id="supporthd" hidden>Support this app</div>
+ <div class="src" id="supportbox" hidden><p style="margin:0 0 8px">Floss Matcher is free, with no adverts. If it saves you time, you can leave a small tip. It is entirely optional and unlocks nothing.</p><div id="supportlinks"></div></div>
+ <div class="src"><label style="display:flex;gap:10px;align-items:center;margin:0;font-size:16px;color:#111"><input type="checkbox" id="showde" style="margin:0"> Show ΔE numbers next to each match</label></div>
  <div class="hd">Interface</div>
  <div class="src"><b>Ratchet 2.0.2 and iOS theme</b>
   Mobile UI stylesheet and icon font, MIT licence. Copyright 2014 Connor Sears and other contributors. Corners squared by local overrides.
@@ -124,7 +157,9 @@ window.__STATE__={{STATE}};
 const DATA={{DATA}};
 const T=[];
 DATA.dmc.forEach(([c,h,n])=>T.push({b:'dmc',c,h,n}));
-DATA.anchor.forEach(([c,h,refs,nm])=>T.push({b:'anchor',c,h,refs,n:(nm?nm+' · ':'')+'≈ DMC '+refs.slice(0,3).join(', ')+(refs.length>3?'…':'')}));
+DATA.cosmo.forEach(([c,h])=>T.push({b:'cosmo',c,h,n:''}));
+DATA.madeira.forEach(([c,h,n])=>T.push({b:'madeira',c,h,n}));
+DATA.anchor.forEach(([c,h,refs,nm,real])=>T.push({b:'anchor',c,h,refs,real:!!real,n:[nm,refs.length?(real?'equivalent: DMC ':'≈ DMC ')+refs.slice(0,3).join(', ')+(refs.length>3?'…':''):''].filter(Boolean).join(' · ')}));
 const $=id=>document.getElementById(id);
 const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 function lab(h){let [r,g,b]=rgb(h).map(v=>{v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92});
@@ -143,22 +178,30 @@ function dE(a,b){const rad=Math.PI/180,[L1,a1,b1]=a,[L2,a2,b2]=b;
  const dt=30*Math.exp(-(((hb-275)/25)**2)),Rc=2*Math.sqrt(Cpb**7/(Cpb**7+25**7));
  const Sl=1+.015*(Lb-50)**2/Math.sqrt(20+(Lb-50)**2),Sc=1+.045*Cpb,Sh=1+.015*Cpb*T_,Rt=-Math.sin(2*dt*rad)*Rc;
  return Math.sqrt((dL/Sl)**2+(dC/Sc)**2+(dH/Sh)**2+Rt*(dC/Sc)*(dH/Sh))}
+const lvl=d=>d<1?5:d<3?4:d<6?3:d<10?2:d<18?1:0;
+const pair=(h,nm)=>`<div class="pair" role="img" aria-label="Target on the left, ${esc(nm)} on the right"><i style="background:${st.hex}"></i><i style="background:${h}"></i></div>`;
+const dots=d=>{const n=lvl(d);return`<span class="dots" aria-hidden="true" title="${tag(d)[0]}">${'●'.repeat(n)}<i>${'●'.repeat(5-n)}</i></span>`};
+const deTxt=(d,k)=>st.showDE?'ΔE '+d.toFixed(k)+'<br>':'';
 const tag=d=>d<1?['Identical','t-p']:d<3?['Near match','t-p']:d<6?['Very close','t-p']:d<10?['Close','t-b']:d<18?['Similar','t-w']:['Different','t-n'];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const bn=b=>b==='dmc'?'DMC':'Anchor';
+const BR={dmc:'DMC',anchor:'Anchor',cosmo:'Cosmo',madeira:'Madeira'},BRK=Object.keys(BR);
+const bn=b=>BR[b]||b;
+const strip0=s=>String(s).trim().toLowerCase().replace(/^0+(?=\d)/,'');
+const findAll=c=>BRK.map(b=>find(b,c)).filter(Boolean);
+const brandsOf=(ts)=>ts.map(t=>bn(t.b).toLowerCase()).join(', ');
 
 const st={brand:'dmc',hex:'#a10c39',src:null,cands:[],coll:[],dates:{},sort:'date-new',patterns:[],qty:{},pconf:false,pundo:null,loc:{},cols:6,rows:3,per:6,spare:0,nbox:1,editLoc:null,editVals:null,locErr:'',locUndo:null,boxFilter:'all'};
 const key=t=>t.b+'|'+t.c;
 window.__collJSON='[]';
-function saveColl(){window.__collJSON=JSON.stringify({v:2,sort:st.sort,items:st.coll.map(k=>({k,t:st.dates[k]??null,q:st.qty[k]??1,l:st.loc[k]??null})),patterns:st.patterns,cols:st.cols,rows:st.rows,per:st.per,spare:st.spare,nbox:st.nbox})}
+function saveColl(){window.__collJSON=JSON.stringify({v:2,sort:st.sort,items:st.coll.map(k=>({k,t:st.dates[k]??null,q:st.qty[k]??1,l:st.loc[k]??null})),patterns:st.patterns,cols:st.cols,rows:st.rows,per:st.per,spare:st.spare,nbox:st.nbox,showde:!!st.showDE})}
 const have=k=>st.coll.includes(k)&&(st.qty[k]??1)>0;
 const sk=k=>{const q=st.qty[k]??1;return q+' skein'+(q===1?'':'s')};
-const find=(b,c)=>{c=String(c).trim().toLowerCase().replace(/^0+(?=\d)/,'');return T.find(t=>t.b===b&&t.c.toLowerCase()===c)};
+const find=(b,c)=>{c=String(c).trim().toLowerCase().replace(/^0+(?=\d)/,'');return T.find(t=>t.b===b&&t.c.toLowerCase().replace(/^0+(?=\d)/,'')===c)};
 function parseHex(v){v=v.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(x=>x+x).join('');return /^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():null}
 function parseOne(v){v=v.trim();if(!v)return null;const h=parseHex(v);
  if(v[0]==='#'&&h)return{h,label:h.toUpperCase(),n:'Entered colour'};
- const m=v.toLowerCase().match(/^(dmc|anchor)?\s*(.+)$/);
- const t=m&&(m[1]?find(m[1],m[2]):(find('dmc',m[2])||find('anchor',m[2])));
+ const m=v.toLowerCase().match(/^(dmc|anchor|cosmo|madeira)?\s*(.+)$/);
+ const t=m&&(m[1]?find(m[1],m[2]):findAll(m[2])[0]);
  if(t)return{h:t.h,label:bn(t.b)+' '+t.c,n:t.n};
  return h?{h,label:h.toUpperCase(),n:'Entered colour'}:null}
 const targetTitle=()=>st.src?bn(st.src.b)+' '+st.src.c:'Custom colour';
@@ -171,10 +214,10 @@ function renderMatch(){
  list=list.map(t=>({t,d:dE(srcLab,t.lab)})).sort((a,b)=>a.d-b.d).slice(0,n);
  $('tgt1').innerHTML=tgtHtml();
  $('res').innerHTML=list.map((x,i)=>{const[l,c]=tag(x.d);
-  return`<div class="row" data-b="${x.t.b}" data-c="${esc(x.t.c)}"><span class="rank">${i+1}</span><div class="sw" style="background:${x.t.h}"></div>
-  <div class="t"><b>${bn(x.t.b)} ${esc(x.t.c)}</b><small>${esc(x.t.n)}</small>${locSmall(key(x.t))}</div>
-  <div class="r">ΔE ${x.d.toFixed(1)}<br><span class="tag ${c}">${l}</span></div>
-  <button class="mini" data-own="${esc(key(x.t))}" aria-label="Toggle in my threads">${st.coll.includes(key(x.t))?'★':'☆'}</button><button class="mini" data-add="${x.t.b}|${esc(x.t.c)}" aria-label="Add to compare">+</button></div>`}).join('')+(list.length?'':'<div class="note">No threads here yet. Add some on the My threads tab, or tap ☆ next to a result.</div>')}
+  return`<div class="row" data-b="${x.t.b}" data-c="${esc(x.t.c)}"><span class="rank">${i+1}</span>${pair(x.t.h,bn(x.t.b)+" "+x.t.c)}
+  <div class="t" role="button" tabindex="0" aria-label="Find matches for ${bn(x.t.b)} ${esc(x.t.c)}${x.t.n?', '+esc(x.t.n):''}"><b>${bn(x.t.b)} ${esc(x.t.c)}</b><small>${esc(x.t.n)}</small>${locSmall(key(x.t))}</div>
+  <div class="r">${deTxt(x.d,1)}<span class="tag ${c}">${l}</span></div>
+  <div class="acts"><button class="mini" data-own="${esc(key(x.t))}" aria-label="In my stash: ${st.coll.includes(key(x.t))?'yes':'no'}. Toggle ${bn(x.t.b)} ${esc(x.t.c)}" aria-pressed="${st.coll.includes(key(x.t))}">${st.coll.includes(key(x.t))?'★':'☆'}</button><button class="mini" data-add="${x.t.b}|${esc(x.t.c)}" aria-label="Add ${bn(x.t.b)} ${esc(x.t.c)} to compare">+</button></div></div>`}).join('')+(list.length?'':'<div class="note">No threads here yet. Add some on the My stash tab, or tap ☆ next to a result.</div>')}
 
 function renderCompare(){
  $('tgt2').innerHTML=tgtHtml();
@@ -182,10 +225,10 @@ function renderCompare(){
  const rows=st.cands.map((c,i)=>({c,i,d:dE(srcLab,lab(c.h))})).sort((a,b)=>a.d-b.d);
  $('chd').style.display=rows.length?'block':'none';
  $('cres').innerHTML=rows.length?rows.map((x,k)=>{const[l,t]=tag(x.d),pct=Math.max(4,Math.min(100,100-x.d*4));
-  return`<div class="row"><span class="rank">${k+1}</span><div class="sw" style="background:${x.c.h}"></div>
+  return`<div class="row"><span class="rank">${k+1}</span>${pair(x.c.h,x.c.label)}
   <div class="t"><b>${esc(x.c.label)}${k===0&&rows.length>1?' — closest':''}</b><small>${esc(x.c.n)}</small><div class="bar-d"><i style="width:${pct}%"></i></div></div>
-  <div class="r">ΔE ${x.d.toFixed(2)}<br><span class="tag ${t}">${l}</span></div>
-  <button class="mini" data-del="${x.i}" aria-label="Remove">×</button></div>`}).join('')
+  <div class="r">${deTxt(x.d,2)}<span class="tag ${t}">${l}</span></div>
+  <button class="mini" data-del="${x.i}" aria-label="Remove ${esc(x.c.label)} from compare">×</button></div>`}).join('')
  :'<div class="note">Nothing to compare yet. Add a few colours above, or tap + next to a result on the Match tab.</div>'}
 
 function addCands(text){const parts=text.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean),bad=[];
@@ -195,7 +238,7 @@ function addCands(text){const parts=text.split(/[,;\n]+/).map(s=>s.trim()).filte
  renderCompare()}
 
 function setSrc(t){st.src=t;st.hex=t.h;st.brand=t.b;$('code').value=t.c;$('hexin').value='';syncBrand();renderMatch();renderCompare()}
-function syncBrand(){document.querySelectorAll('#brand .control-item').forEach(a=>a.classList.toggle('active',a.dataset.b===st.brand));
+function syncBrand(){document.querySelectorAll('#brand .control-item').forEach(a=>{a.classList.toggle('active',a.dataset.b===st.brand);a.setAttribute('aria-pressed',a.dataset.b===st.brand?'true':'false')});
  $('codes').innerHTML=T.filter(t=>t.b===st.brand).map(t=>`<option value="${esc(t.c)}">${esc(t.n)}</option>`).join('')}
 
 function toggleOwn(k){const i=st.coll.indexOf(k);if(i<0){st.coll.push(k);st.dates[k]=Date.now();st.qty[k]=1}else{st.coll.splice(i,1);delete st.dates[k];delete st.qty[k];delete st.loc[k]}saveColl();renderThreads()}
@@ -213,7 +256,7 @@ const sorters={
  'loc':(p,q)=>(p.l?p.l.b:1e9)-(q.l?q.l.b:1e9)||(p.l?p.l.s:0)-(q.l?q.l.s:0)||p.i-q.i,
  'qty':(p,q)=>q.q-p.q||(q.t??-1)-(p.t??-1)||q.i-p.i,
  'name':(p,q)=>String(p.nm).localeCompare(String(q.nm))||natCmp(p.c,q.c)};
-const nameOf=t=>t.b==='dmc'?t.n:t.n.split(' · ')[0].replace(/^≈.*/,'');
+const nameOf=t=>t.b==='anchor'?t.n.split(' · ')[0].replace(/^≈.*/,''):t.n;
 const fmtDate=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'before dates were kept';
 const FAM=['Whites & creams','Greys & blacks','Pinks','Reds','Oranges','Yellows','Greens','Blues','Purples','Browns & tans'];
 function family(hx){const c=hsl(hx),H=c.h;
@@ -236,7 +279,7 @@ function parseLoc(b,compTxt,pos){const m=String(compTxt).trim().toUpperCase().ma
  const r=m[1].charCodeAt(0)-65,c=+m[2]-1;if(!(b>=1&&b<=99&&r>=0&&r<st.rows&&c>=0&&c<st.cols&&pos>=1&&pos<=st.per))return null;return{b,s:(r*st.cols+c)*st.per+pos}}
 const locLine=t=>{
  if(st.editLoc===t.k){const n=t.l?slotInfo(t.l.s):null,l=st.editVals||(t.l?{b:t.l.b,comp:n.comp,pos:n.pos}:nextFree());
-  return`<div class="qty">Box <input type="number" id="lb" min="1" max="99" value="${esc(l.b)}"> comp. <input type="text" id="lc" maxlength="3" value="${esc(l.comp)}" style="width:58px;text-transform:uppercase"> # <input type="number" id="ls" min="1" max="${st.per}" value="${esc(l.pos)}" style="width:54px"></div><div class="qty"><button class="mini wide" data-lsave="1">Save</button><button class="mini wide" data-lnext="1">Next free</button>${t.l?'<button class="mini wide" data-lclear="1">Clear</button>':''}<button class="mini wide" data-lcancel="1">Cancel</button></div>${st.locErr?`<div class="err" style="padding:2px 0">${esc(st.locErr)}</div>`:''}`}
+  return`<div class="qty">Box <input type="number" id="lb" aria-label="Box number" min="1" max="99" value="${esc(l.b)}"> comp. <input type="text" id="lc" aria-label="Compartment, for example A3" maxlength="3" value="${esc(l.comp)}" style="width:58px;text-transform:uppercase"> # <input type="number" id="ls" aria-label="Position in compartment" min="1" max="${st.per}" value="${esc(l.pos)}" style="width:54px"></div><div class="qty"><button class="mini wide" data-lsave="1">Save</button><button class="mini wide" data-lnext="1">Next free</button>${t.l?'<button class="mini wide" data-lclear="1">Clear</button>':''}<button class="mini wide" data-lcancel="1">Cancel</button></div>${st.locErr?`<div class="err" style="padding:2px 0">${esc(st.locErr)}</div>`:''}`}
  return`<div class="qty"><button class="mini wide" data-ledit="${esc(t.k)}">${t.l?esc(locText(t.k)):'Set location'}</button></div>`};
 function renderThreads(){
  const all=st.coll.map((k,i)=>{const[b,c]=k.split('|'),f=find(b,c),t=st.dates[k]??null,q=st.qty[k]??1,l=st.loc[k]||null;
@@ -244,8 +287,9 @@ function renderThreads(){
  const maxB=Math.max(0,...all.map(t=>t.l?t.l.b:0));let opts='<option value="all">All locations</option>';
  for(let b=1;b<=maxB;b++)opts+=`<option value="${b}">Box ${b}</option>`;opts+='<option value="none">No location</option>';
  $('tbox').innerHTML=opts;if(![...$('tbox').options].some(o=>o.value===st.boxFilter))st.boxFilter='all';$('tbox').value=st.boxFilter;
- const items=all.filter(t=>st.boxFilter==='all'||(st.boxFilter==='none'?!t.l:(t.l&&String(t.l.b)===st.boxFilter))).sort(sorters[st.sort]||sorters['date-new']);
- $('thd').textContent='My threads ('+items.length+' · '+items.reduce((a,t)=>a+t.q,0)+' skeins)';$('tclrw').style.display=all.length?'block':'none';
+ const tq=($('tfind').value||'').trim().toLowerCase();const hit=t=>!tq||[t.b,t.c,t.b+' '+t.c,t.n,t.nm,t.l?locText(t.k):''].join(' ').toLowerCase().includes(tq);
+ const items=all.filter(hit).filter(t=>st.boxFilter==='all'||(st.boxFilter==='none'?!t.l:(t.l&&String(t.l.b)===st.boxFilter))).sort(sorters[st.sort]||sorters['date-new']);
+ $('thd').textContent='My stash ('+items.length+' · '+items.reduce((a,t)=>a+t.q,0)+' skeins)';$('tclrw').style.display=all.length?'block':'none';
  let lastG=null;
  $('tres').innerHTML=items.length?items.map(t=>{const g=t.l?t.l.b+'|'+slotInfo(t.l.s).comp:'';let head='';
   if(st.sort==='loc'&&g!==lastG){lastG=g;head=`<div class="hd">${g?'Box '+t.l.b+' · compartment '+slotInfo(t.l.s).comp:'No location'}</div>`}
@@ -266,7 +310,7 @@ function planOrder(mode){
  const nk=x=>x.b==='dmc'?x.c:((x.refs&&x.refs[0])||x.c);
  if(mode==='rainbow')return o.sort(sorters.colour);
  if(mode==='brand-num')return o.sort(sorters.brand);
- return o.sort((a,b)=>FAM.indexOf(a.fam)-FAM.indexOf(b.fam)||natCmp(nk(a),nk(b))||(a.b===b.b?0:a.b==='dmc'?-1:1))}
+ return o.sort((a,b)=>FAM.indexOf(a.fam)-FAM.indexOf(b.fam)||natCmp(nk(a),nk(b))||BRK.indexOf(a.b)-BRK.indexOf(b.b))}
 function plan(){const per=Math.max(1,st.per-st.spare),mode=$('bmode').value,order=planOrder(mode),split=$('bsplit').checked&&mode!=='brand-num',cpb=st.cols*st.rows,comps=[];let cur=null;
  order.forEach(x=>{if(!cur||cur.items.length>=per||(split&&cur.fam!==x.fam)){cur={fam:x.fam,items:[]};comps.push(cur)}cur.items.push(x)});
  comps.forEach((c,gi)=>{c.b=Math.floor(gi/cpb)+1;c.ci=gi%cpb;c.label=compLabel(c.ci)});
@@ -274,10 +318,17 @@ function plan(){const per=Math.max(1,st.per-st.spare),mode=$('bmode').value,orde
 function renderPlan(confirm){const{comps,order,per,boxes,have,over}=plan();const out=$('bplanout');
  const undo=st.locUndo?'<div class="src" style="padding:8px 0 8px 10px;border-left:4px solid #007aff"><b>Layout applied.</b> <button class="mini" data-bact="undo" style="margin-left:6px">Undo layout</button></div>':'';
  if(!order.length){out.innerHTML=undo+'<div class="note" style="padding:8px 0">Add some threads first.</div>';return}
- const nm=x=>bn(x.b)+' '+x.c;let lines='',lastB=0;
- comps.forEach(c=>{if(c.b!==lastB){lastB=c.b;lines+=`<div class="hd" style="padding-left:0">Box ${c.b}</div>`}
-  const f=[...new Set(c.items.map(x=>x.fam))];
-  lines+=`<div class="src" style="padding:6px 0"><b>${c.label} · ${c.items.length} of ${per}</b><small>${esc(f.length>1?f[0]+' → '+f[f.length-1]:f[0])} · ${esc(nm(c.items[0]))}${c.items.length>1?' … '+esc(nm(c.items[c.items.length-1])):''}</small></div>`});
+ const nm=x=>bn(x.b)+' '+x.c;let lines='';st.planOpen=st.planOpen||{};
+ for(let b=1;b<=boxes;b++){const cs=comps.filter(c=>c.b===b),cpb=st.cols*st.rows;
+  const sum=cs.map(c=>c.label+' '+c.items.length+' of '+per).join(', ');
+  const cells=Array.from({length:cpb},(_,ci)=>{const c=cs.find(x=>x.ci===ci);
+   const segs=Array.from({length:per},(_,k)=>c&&c.items[k]?(()=>{const it=c.items[k],f=find(it.b,it.c),tip=compLabel(ci)+' · #'+(k+1)+' · '+bn(it.b)+' '+it.c+(f&&nameOf(f)?' · '+nameOf(f):'');return`<b style="background:${it.h}" title="${esc(tip)}" data-tip="${esc(tip)}"></b>`})():'<b class="x"></b>').join('');
+   return`<div class="bxc${c?'':' e'}"><i>${compLabel(ci)}</i><span class="stk" style="--h:${Math.max(2,Math.min(8,Math.floor(40/per)))}px">${segs}</span></div>`}).join('');
+  lines+=`<div class="hd" style="padding-left:0">Box ${b} · ${cs.reduce((a,c)=>a+c.items.length,0)} threads</div>
+  <div class="bx"><div role="img" aria-label="Box ${b}, ${st.cols} compartments across and ${st.rows} down. Filled: ${esc(sum||'none')}."><div class="bxg" style="grid-template-columns:repeat(${st.cols},minmax(0,1fr))">${cells}</div></div><div class="bxcap" role="status" aria-live="polite">Hover over or tap a colour to see which thread it is.</div></div>
+  <details class="boxd" data-pb="${b}"${st.planOpen[b]?' open':''}><summary>Compartment details (${cs.length}) <span class="chev">›</span></summary>`
+  +cs.map(c=>{const f=[...new Set(c.items.map(x=>x.fam))];
+   return`<div class="src" style="padding:6px 15px"><b>${c.label} · ${c.items.length} of ${per}</b><small>${esc(f.length>1?f[0]+' → '+f[f.length-1]:f[0])} · ${esc(nm(c.items[0]))}${c.items.length>1?' … '+esc(nm(c.items[c.items.length-1])):''}</small></div>`}).join('')+'</details>'}
  const placed=order.filter(x=>st.loc[x.k]).length;
  const act=confirm?`<div class="src" style="border-left:4px solid #ff3b30;padding-left:10px;margin-top:8px"><b>Are you sure?</b><small>${placed?'This will overwrite the existing location data for '+placed+' thread'+(placed===1?'':'s')+' and set a new location for all '+order.length+'.':'This will set a location for all '+order.length+' thread'+(order.length===1?'':'s')+'.'} Locations you entered by hand will be replaced. You can undo straight afterwards with Undo layout. Nothing moves in your boxes until you re-file them.</small><div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-negative btn-block" data-bact="yes" style="margin:0">Yes, overwrite and apply</button><button class="btn btn-outlined btn-block" data-bact="no" style="margin:0">Cancel</button></div></div>`
   :'<button class="btn btn-primary btn-block" data-bact="ask" style="margin:8px 0 0">Apply this layout…</button>';
@@ -286,6 +337,9 @@ function applyPlan(){const{comps}=plan();st.locUndo=JSON.parse(JSON.stringify(st
  comps.forEach(c=>c.items.forEach((x,i)=>{st.loc[x.k]={b:c.b,s:c.ci*st.per+i+1}}));
  st.sort='loc';$('tsort').value='loc';st.boxFilter='all';st.editLoc=null;saveColl();renderThreads();renderMatch();renderPlan(false)}
 $('bplan').onclick=()=>renderPlan(false);
+const bxTip=e=>{const s=e.target.closest&&e.target.closest('[data-tip]');if(!s)return;const cap=s.closest('.bx').querySelector('.bxcap');if(cap)cap.textContent=s.dataset.tip};
+$('bplanout').addEventListener('mouseover',bxTip);$('bplanout').addEventListener('click',bxTip);
+$('bplanout').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details[data-pb]')){st.planOpen=st.planOpen||{};st.planOpen[d.dataset.pb]=d.open}},true);
 $('bmode').onchange=()=>{if($('bplanout').innerHTML)renderPlan(false)};$('bsplit').onchange=$('bmode').onchange;
 $('bplanout').onclick=e=>{const a=e.target.closest('[data-bact]');if(!a)return;const v=a.dataset.bact;
  if(v==='ask')renderPlan(true);else if(v==='no')renderPlan(false);else if(v==='yes')applyPlan();
@@ -299,17 +353,49 @@ function buildCSV(){
  st.coll.map((k,i)=>{const[b,c]=k.split('|'),f=find(b,c),l=st.loc[k]||null;
   return{k,i,t:st.dates[k]??null,q:st.qty[k]??1,l,b:f?f.b:b,c:f?f.c:c,h:f?f.h:'#dddddd',n:f?nameOf(f):'',hs:f?hsl(f.h):{h:0,s:0,l:1},f}})
  .sort(sorters[st.sort]||sorters['date-new']).forEach(t=>{const n=t.l?slotInfo(t.l.s):null;
-  rows.push([t.b==='dmc'?'DMC':'Anchor',t.c,t.n,t.f?t.h.toUpperCase():'',t.q,t.l?t.l.b:'',n?n.comp:'',n?n.pos:'',t.l?locText(t.k):'',t.t?new Date(t.t).toISOString().slice(0,10):'',t.f&&t.b==='anchor'&&t.f.refs?t.f.refs.join(' '):'']);});
+  rows.push([bn(t.b),t.c,t.n,t.f?t.h.toUpperCase():'',t.q,t.l?t.l.b:'',n?n.comp:'',n?n.pos:'',t.l?locText(t.k):'',t.t?new Date(t.t).toISOString().slice(0,10):'',t.f&&t.b==='anchor'&&t.f.refs?t.f.refs.join(' '):'']);});
  return rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n'}
-function csvMsg(m,bad){const e=$('texpmsg');e.textContent=m;e.style.display=m?'block':'none';e.style.color=bad?'#ff3b30':'#6d6d72'}
+function csvMsg(m,bad){['texpmsg','texpmsg2','pshopmsg'].forEach(id=>{const e=$(id);if(!e)return;e.textContent=m;e.style.display=m?'block':'none';e.style.color=bad?'#b3261e':'#595959'})}
 window.__exportDone=(m,bad)=>csvMsg(m,bad);
-$('texp').onclick=()=>{window.__csv=buildCSV();window.__csvReq=Date.now();csvMsg('Choose where to save the file…',false);
+function sendCSV(text,name){window.__csv=text;window.__csvName=name;window.__csvReq=Date.now()}
+$('texp').onclick=()=>{sendCSV(buildCSV(),'floss-collection-'+new Date().toISOString().slice(0,10)+'.csv');csvMsg('Choose where to save the file…',false);
  setTimeout(()=>{if(window.__csvReq&&$('texpmsg').textContent.startsWith('Choose'))csvMsg('',false)},60000)};
+
+function shopList(kind){const L=st.lastBuy||[];if(!L.length)return;
+ if(kind==='copy'){const text=L.map(t=>bn(t.b)+' '+t.c+' '+nameOf(t)).join('\n');
+  const done=ok=>csvMsg(ok?'Copied '+L.length+' thread'+(L.length===1?'':'s')+' to the clipboard.':'Couldn’t copy. Use Save shopping list instead.',!ok);
+  const fb=()=>{const a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();done(ok)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>done(true),fb);else fb();return}
+ const rows=[['Brand','Number','Name','Hex','Skeins to buy']].concat(L.map(t=>[bn(t.b),t.c,nameOf(t),t.h.toUpperCase(),1]));
+ sendCSV(rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n','shopping-list-'+new Date().toISOString().slice(0,10)+'.csv');csvMsg('Choose where to save the file…',false)}
+function parseCSV(t){const r=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\r'){}else if(c==='\n'){row.push(f);r.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);r.push(row)}return r.filter(x=>x.some(v=>v.trim()))}
+window.__importCSV=text=>{try{
+ const rows=parseCSV(String(text));if(rows.length<2){csvMsg('That file has no rows to import.',true);return}
+ const h=rows[0].map(x=>x.trim().toLowerCase()),ix=n=>h.findIndex(x=>n.includes(x));
+ const iB=ix(['brand']),iN=ix(['number','code']),iQ=ix(['skeins','qty','quantity']),iBox=ix(['box']),iC=ix(['compartment']),iP=ix(['position']),iD=ix(['date added']);
+ if(iB<0||iN<0){csvMsg('Couldn’t find Brand and Number columns. Use a file saved by Export collection as CSV.',true);return}
+ let added=0,had=0,placed=0;const bad=[];
+ rows.slice(1).forEach(c=>{const b=(c[iB]||'').trim().toLowerCase(),code=(c[iN]||'').trim();const t=BRK.includes(b)?find(b,code):null;
+  if(!t){bad.push((c[iB]||'?')+' '+code);return}
+  const k=key(t);if(st.coll.includes(k)){had++;return}
+  const q=Math.max(0,Math.min(999,parseInt(iQ>=0?c[iQ]:'1',10)));st.coll.push(k);st.qty[k]=Number.isNaN(q)?1:q;
+  const d=iD>=0?Date.parse(c[iD]):NaN;st.dates[k]=Number.isNaN(d)?Date.now():d;
+  if(iBox>=0&&iC>=0&&iP>=0){const L=parseLoc(parseInt(c[iBox],10),c[iC],parseInt(c[iP],10));if(L&&!slotOwner(L.b,L.s,k)){st.loc[k]=L;placed++}}
+  added++});
+ saveColl();renderThreads();renderMatch();
+ csvMsg('Imported '+added+' new thread'+(added===1?'':'s')+(placed?' ('+placed+' with locations)':'')+'. '+had+' already in your collection '+(had===1?'was':'were')+' left as '+(had===1?'it is':'they are')+'.'+(bad.length?' Skipped '+bad.length+' not in the colour data: '+bad.slice(0,6).join(', ')+(bad.length>6?'…':'')+'.':''),false)
+ }catch(e){csvMsg('Import failed: '+e.message,true)}};
+$('timp').onclick=()=>{window.__importReq=Date.now();csvMsg('Choose a CSV file…',false)};
+$('showde').onchange=()=>{st.showDE=$('showde').checked;saveColl();renderMatch();renderCompare();if($('ptxt').value.trim())runPattern()};
+$('tfind').oninput=()=>renderThreads();
 $('tbox').onchange=()=>{st.boxFilter=$('tbox').value;renderThreads()};
 $('tsort').onchange=()=>{st.sort=$('tsort').value;saveColl();renderThreads()};
 function addThreads(text){const parts=text.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),bad=[];
- parts.forEach(p=>{let qn=null;p=p.replace(/\s*[x×]\s*(\d+)\s*$/i,(_,n)=>{qn=Math.min(999,+n);return''});const m=p.toLowerCase().match(/^(dmc|anchor)?\s*(.+)$/);let t=null,why='';
-  if(m){if(m[1])t=find(m[1],m[2]);else{const d=find('dmc',m[2]),a=find('anchor',m[2]);if(d&&a)why=' (in both brands: write dmc '+m[2]+' or anchor '+m[2]+')';else t=d||a}}
+ parts.forEach(p=>{let qn=null;p=p.replace(/\s*[x×]\s*(\d+)\s*$/i,(_,n)=>{qn=Math.min(999,+n);return''});const m=p.toLowerCase().match(/^(dmc|anchor|cosmo|madeira)?\s*(.+)$/);let t=null,why='';
+  if(m){if(m[1])t=find(m[1],m[2]);else{const all=findAll(m[2]);if(all.length>1)why=' (in several brands: write '+all.map(x=>bn(x.b).toLowerCase()+' '+m[2]).join(' or ')+')';else t=all[0]}}
   if(!t){bad.push(p+why);return}
   const kk=key(t),add=qn===null?1:qn;
   if(!st.coll.includes(kk)){st.coll.push(kk);st.dates[kk]=Date.now();st.qty[kk]=add}
@@ -324,8 +410,8 @@ $('tres').onclick=e=>{if(locClick(e))return;const q=e.target.closest('[data-q]')
 $('tclr').onclick=()=>{st.coll=[];st.dates={};st.qty={};st.loc={};saveColl();renderThreads();renderMatch()};
 function parsePattern(text,defB){const found=[],bad=[],seen=new Set();
  text.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(p=>{
-  const m=p.match(/^(dmc|anchor)?\s*([a-z]?\d+|ecru|white|blanc)\b/i);if(!m){bad.push(p);return}
-  const num=m[2],t=m[1]?find(m[1].toLowerCase(),num):(find(defB,num)||find(defB==='dmc'?'anchor':'dmc',num));
+  const m=p.match(/^(dmc|anchor|cosmo|madeira)?\s*([a-z]?\d+|ecru|white|blanc)\b/i);if(!m){bad.push(p);return}
+  const num=m[2],t=m[1]?find(m[1].toLowerCase(),num):(find(defB,num)||findAll(num)[0]);
   if(!t){bad.push(p);return}if(!seen.has(key(t))){seen.add(key(t));found.push(t)}});
  return{found,bad}}
 const lbl=t=>bn(t.b)+' '+t.c;
@@ -340,29 +426,30 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
  const pullT=[...new Map(res.filter(x=>x.s!=='none').map(x=>{const t=x.s==='have'?x.p:x.best.o;return[key(t),t]})).values()];
  pullT.sort((a,b)=>{const la=st.loc[key(a)],lb=st.loc[key(b)];return(la?la.b:1e9)-(lb?lb.b:1e9)||(la?la.s:0)-(lb?lb.s:0)});
  const pull=pullT.map(t=>lbl(t)+' ×'+(st.qty[key(t)]??1)+(st.loc[key(t)]?' ('+locCode(key(t))+')':''));
- const buy=res.filter(x=>x.s==='none').map(x=>lbl(x.p));
+ const buy=res.filter(x=>x.s==='none').map(x=>lbl(x.p));st.lastBuy=res.filter(x=>x.s==='none').map(x=>x.p);
  const meta={have:['Exact','t-p'],same:['Same colour','t-p'],close:['Close','t-b'],none:['No close match','t-n']};
- const row=x=>{const[l,c]=meta[x.s];const use=x.s==='have'?'In your collection · '+sk(key(x.p)):x.best?(x.s==='none'?'Nearest you own: ':'Use ')+lbl(x.best.o)+' ('+sk(key(x.best.o))+') · ΔE '+x.best.d.toFixed(1):'Nothing in My threads yet';
-  const alt=x.alts&&x.alts.length&&x.s!=='have'?'<small>Also: '+x.alts.map(a=>lbl(a.o)+' (ΔE '+a.d.toFixed(1)+')').join(', ')+'</small>':'';
+ const row=x=>{const[l,c]=meta[x.s];const use=x.s==='have'?'In your collection · '+sk(key(x.p)):x.best?(x.s==='none'?'Nearest you own: ':'Use ')+lbl(x.best.o)+' ('+sk(key(x.best.o))+') · '+tag(x.best.d)[0].toLowerCase()+(st.showDE?' (ΔE '+x.best.d.toFixed(1)+')':''):'Nothing in My stash yet';
+  const alt=x.alts&&x.alts.length&&x.s!=='have'?'<small>Also: '+x.alts.map(a=>lbl(a.o)+' ('+tag(a.d)[0].toLowerCase()+(st.showDE?', ΔE '+a.d.toFixed(1):'')+')').join(', ')+'</small>':'';
   const o=x.best&&x.s!=='have'?x.best.o.h:x.p.h;
   return`<div class="row"><div class="sw pair"><i style="background:${x.p.h}"></i><i style="background:${o}"></i></div>
   <div class="t"><b>${esc(lbl(x.p))}</b><small>${esc(x.p.n)}</small><small>${esc(use)}${esc(x.s==='have'?locSuf(key(x.p)):(x.best?locSuf(key(x.best.o)):''))}</small>${alt}</div>
   <div class="r"><span class="tag ${c}">${l}</span></div>
-  <button class="mini" data-pown="${esc(key(x.p))}" aria-label="Toggle in my threads">${st.coll.includes(key(x.p))?'★':'☆'}</button></div>`};
+  <button class="mini" data-pown="${esc(key(x.p))}" aria-label="Toggle ${esc(lbl(x.p))} in my stash" aria-pressed="${st.coll.includes(key(x.p))}">${st.coll.includes(key(x.p))?'★':'☆'}</button></div>`};
  const sec=(t,s)=>by(s).length?`<div class="hd">${t} (${by(s).length})</div>`+by(s).map(row).join(''):'';
  const mine=found.filter(p=>st.coll.includes(key(p))),mineSk=mine.reduce((a,p)=>a+(st.qty[key(p)]??1),0);
  const actions=!mine.length?'':st.pconf
-  ?`<div class="src" style="border-left:4px solid #ff3b30"><b>Remove ${mine.length} thread${mine.length===1?'':'s'} (${mineSk} skein${mineSk===1?'':'s'}) from My threads?</b>
+  ?`<div class="src" style="border-left:4px solid #ff3b30"><b>Remove ${mine.length} thread${mine.length===1?'':'s'} (${mineSk} skein${mineSk===1?'':'s'}) from My stash?</b>
    <small>${esc(mine.map(lbl).join(', '))}</small><small>Only the pattern’s own threads are removed, not any substitutes. You can undo straight afterwards.</small>
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-negative btn-block" data-prm="yes" style="margin:0">Remove</button><button class="btn btn-outlined btn-block" data-prm="no" style="margin:0">Cancel</button></div></div>`
   :`<div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc"><button class="btn btn-negative btn-outlined btn-block" data-prm="ask" style="margin:0">Remove these ${mine.length} thread${mine.length===1?'':'s'} from my collection…</button></div>`;
- const undoBanner=st.pundo?`<div class="src" style="border-left:4px solid #007aff"><b>Removed ${st.pundo.items.length} thread${st.pundo.items.length===1?'':'s'} (${st.pundo.items.reduce((a,x)=>a+x.q,0)} skeins) from My threads.</b> <button class="mini" data-pundo="1" style="margin-left:6px">Undo</button></div>`:'';
- $('pres').innerHTML=undoBanner+(!found.length&&!bad.length?'<div class="note">Enter the threads from your pattern, then check them against My threads.</div>':
+ const undoBanner=st.pundo?`<div class="src" style="border-left:4px solid #007aff"><b>Removed ${st.pundo.items.length} thread${st.pundo.items.length===1?'':'s'} (${st.pundo.items.reduce((a,x)=>a+x.q,0)} skeins) from My stash.</b> <button class="mini" data-pundo="1" style="margin-left:6px">Undo</button></div>`:'';
+ $('pres').innerHTML=undoBanner+(!found.length&&!bad.length?'<div class="note">Enter the threads from your pattern, then check them against My stash.</div>':
   `<div class="hd">Result · ${found.length} thread${found.length===1?'':'s'}</div>
   <div class="src"><b>${cnt.have} exact · ${cnt.same} same colour · ${cnt.close} close · <span style="color:#ff3b30">${cnt.none} no close match</span></b>
-  ${owned.length?'':'<em>Your My threads list is empty, so nothing can be matched yet.</em>'}
+  ${owned.length?'':'<em>Your stash is empty, so nothing can be matched yet.</em>'}
   ${pull.length?'<small>Pull from your collection, in box order (box·compartment·position): '+esc(pull.join(', '))+'</small>':''}
-  ${buy.length?'<small style="color:#ff3b30">Still needed: '+esc(buy.join(', '))+'</small>':''}</div>`
+  ${buy.length?'<small style="color:#b3261e">Still needed: '+esc(buy.join(', '))+'</small>':''}</div>`
+  +(buy.length?`<div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc;display:flex;gap:8px"><button class="btn btn-primary btn-outlined btn-block" data-shop="csv" style="margin:0">Save shopping list (CSV)</button><button class="btn btn-outlined btn-block" data-shop="copy" style="margin:0">Copy list</button></div>`:'')
   +actions+sec('No close match — flagged','none')+sec('Close','close')+sec('Same colour, other brand or number','same')+sec('Exact — you own these','have')
   +(bad.length?`<div class="hd">Not recognised (${bad.length})</div><div class="src">${esc(bad.join(', '))}<small>These numbers aren’t in the colour data. Check the spelling, or look them up by hex on the Match tab.</small></div>`:''))}
 function renderPats(){$('pats').innerHTML=st.patterns.length?'<div class="hd">Saved patterns</div>'+st.patterns.map((q,i)=>`<div class="row"><div class="t"><b>${esc(q.name)}</b><small>${parsePattern(q.text,q.brand||'dmc').found.length} threads</small></div><button class="mini" data-load="${i}">Open</button><button class="mini" data-delp="${i}" aria-label="Delete">×</button></div>`).join(''):''}
@@ -382,7 +469,8 @@ function removePatternThreads(){const {found}=parsePattern($('ptxt').value,$('pb
 function undoRemove(){if(!st.pundo)return;
  st.pundo.items.slice().sort((a,b)=>a.i-b.i).forEach(x=>{if(st.coll.includes(x.k))return;st.coll.splice(Math.min(x.i,st.coll.length),0,x.k);st.dates[x.k]=x.t;st.qty[x.k]=x.q;if(x.l&&!slotOwner(x.l.b,x.l.s))st.loc[x.k]=x.l});
  st.pundo=null;saveColl();renderThreads();runPattern(true)}
-$('pres').onclick=e=>{const o=e.target.closest('[data-pown]'),r=e.target.closest('[data-prm]'),u=e.target.closest('[data-pundo]');
+$('pres').onclick=e=>{const sh=e.target.closest('[data-shop]');if(sh){shopList(sh.dataset.shop);return}
+ const o=e.target.closest('[data-pown]'),r=e.target.closest('[data-prm]'),u=e.target.closest('[data-pundo]');
  if(u){undoRemove();return}
  if(r){const a=r.dataset.prm;if(a==='ask'){st.pconf=true;runPattern(true)}else if(a==='no'){st.pconf=false;runPattern(true)}else removePatternThreads();return}
  if(o){toggleOwn(o.dataset.pown);runPattern()}};
@@ -401,13 +489,35 @@ $('cin').onkeydown=e=>{if(e.key==='Enter'){addCands($('cin').value);$('cin').val
 $('cclr').onclick=()=>{st.cands=[];$('cerr').style.display='none';renderCompare()};
 $('cres').onclick=e=>{const d=e.target.closest('[data-del]');if(d){st.cands.splice(+d.dataset.del,1);renderCompare()}};
 document.querySelector('.bar-tab').onclick=e=>{const a=e.target.closest('.tab-item');if(!a)return;
- document.querySelectorAll('.tab-item').forEach(x=>x.classList.toggle('active',x===a));
+ document.querySelectorAll('.tab-item').forEach(x=>{x.classList.toggle('active',x===a);x.setAttribute('aria-selected',x===a?'true':'false')});
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+a.dataset.tab));
  $('ttl').textContent=a.querySelector('.tab-label').textContent;window.scrollTo(0,0);if(a.dataset.tab==='pattern'&&$('ptxt').value.trim())runPattern()};
 (()=>{const S=window.__STATE__||{},items=Array.isArray(S.items)?S.items:[];
  items.forEach(x=>{const k=typeof x==='string'?x:x&&x.k;if(typeof k==='string'&&k.includes('|')&&!st.coll.includes(k)){st.coll.push(k);st.dates[k]=(x&&typeof x==='object'&&typeof x.t==='number')?x.t:null;st.qty[k]=(x&&typeof x==='object'&&Number.isInteger(x.q)&&x.q>=0)?Math.min(999,x.q):1;const l=x&&typeof x==='object'?x.l:null;if(l&&Number.isInteger(l.b)&&Number.isInteger(l.s)&&l.b>=1&&l.s>=1)st.loc[k]={b:l.b,s:l.s}}});
  if(sorters[S.sort])st.sort=S.sort;
- const ok=(v,lo,hi,d)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:d;st.cols=ok(S.cols,1,30,6);st.rows=ok(S.rows,1,26,3);st.per=ok(S.per,1,50,6);st.spare=ok(S.spare,0,st.per-1,0);st.nbox=ok(S.nbox,1,99,1);$('bnbox').value=st.nbox;$('bcols').value=st.cols;$('brows').value=st.rows;$('bper').value=st.per;$('bspare').value=st.spare;
+ const ok=(v,lo,hi,d)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:d;st.cols=ok(S.cols,1,30,6);st.rows=ok(S.rows,1,26,3);st.per=ok(S.per,1,50,6);st.spare=ok(S.spare,0,st.per-1,0);st.nbox=ok(S.nbox,1,99,1);st.showDE=!!S.showde;$('showde').checked=st.showDE;$('bnbox').value=st.nbox;$('bcols').value=st.cols;$('brows').value=st.rows;$('bper').value=st.per;$('bspare').value=st.spare;
  st.patterns=(Array.isArray(S.patterns)?S.patterns:[]).filter(x=>x&&typeof x.name==='string'&&typeof x.text==='string');$('tsort').value=st.sort;saveColl()})();
 syncBrand();setSrc(find('dmc','304'));renderThreads();renderPats();
+
+/* accessibility bootstrap */
+(function(){
+ document.querySelectorAll('label:not([for])').forEach(l=>{const c=l.nextElementSibling;if(c&&c.matches('input,select,textarea')){if(!c.id)c.id='f'+Math.random().toString(36).slice(2,8);l.htmlFor=c.id}});
+ const names={code:'Thread number to match',hexin:'Or a hex colour to match',show:'Which brands to show',n:'How many results',tin:'Threads to add, for example dmc 310, anchor 403',pname:'Pattern name',ptxt:'Pattern threads',cin:'Colours to compare',bmode:'Layout order',bsplit:'New compartment for each colour family'};
+ Object.keys(names).forEach(id=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label')&&!document.querySelector('label[for="'+id+'"]'))e.setAttribute('aria-label',names[id])});
+ ['cmsg','cerr'].forEach(id=>{const e=document.getElementById(id);if(e)e.setAttribute('role','alert')});
+ const bp=document.getElementById('bplanout');if(bp){bp.setAttribute('role','status');bp.setAttribute('aria-live','polite')}
+ const tag=()=>document.querySelectorAll('.hd:not([role])').forEach(h=>{h.setAttribute('role','heading');h.setAttribute('aria-level','2')});
+ tag();new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=tab],[role=button]:not(button)')){e.preventDefault();e.target.click()}});
+ document.addEventListener('keydown',e=>{if(!e.target.matches('[role=tab]'))return;const t=[...document.querySelectorAll('[role=tab]')],i=t.indexOf(e.target);
+  const j=e.key==='ArrowRight'?(i+1)%t.length:e.key==='ArrowLeft'?(i+t.length-1)%t.length:-1;if(j>=0){e.preventDefault();t[j].focus();t[j].click()}});
+})();
+
+document.addEventListener('click',e=>{const b=e.target.closest('.helpq');if(!b)return;const t=document.getElementById(b.getAttribute('aria-controls'));if(!t)return;const open=t.hidden;t.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false')});
+
+// Donation links. Fill in a URL to show the "Support this app" section; leave blank to hide it.
+const SUPPORT=[{name:"Ko-fi",url:""},{name:"GitHub Sponsors",url:""}];
+(function(){const l=SUPPORT.filter(s=>/^https:\/\//.test(s.url));if(!l.length)return;
+document.getElementById('supporthd').hidden=false;document.getElementById('supportbox').hidden=false;
+document.getElementById('supportlinks').innerHTML=l.map(s=>`<a class="mini" style="display:inline-block;margin:0 8px 8px 0;padding:10px 14px;text-decoration:none" href="${s.url}" rel="noopener">${s.name}</a>`).join('');})();
 </script></body></html>

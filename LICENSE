@@ -11,6 +11,13 @@ following conditions:
 The above copyright notice and this permission notice shall be included in all copies or
 substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. See the Ratchet LICENSE in
-src/floss_matcher/resources/ratchet/ for the bundled stylesheet. Colour data comes from
-third-party repositories that declare no licence; see the Sources tab in the app.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+The code in this project is MIT licensed, as above. The bundled colour data is not all
+MIT: the Anchor and Madeira colour values come from Embroiderly (GPL-3.0), the Anchor names and
+extra cross-references from Ink/Stitch (GPL-3.0), and the Cosmo colour values from CosmoToRGB (MIT). Because the app is distributed together with that
+data, treat the distributed app as a whole as covered by GPL-3.0 (https://www.gnu.org/licenses/gpl-3.0.html),
+which means anyone you give it to is entitled to the source. The DMC data and the DMC to Anchor
+cross-references come from repositories that declare no licence; see the Sources tab in the
+app. See the Ratchet LICENSE in src/floss_matcher/resources/ratchet/ for the bundled stylesheet.
+This is a note, not legal advice.

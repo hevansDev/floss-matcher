@@ -19,5 +19,5 @@ def build_page(state=None) -> str:
 
     data = json.loads((RES / "data.json").read_text(encoding="utf-8"))
     html = (RES / "ui.html").read_text(encoding="utf-8")
-    html = html.replace("{{STATE}}", json.dumps(state or {"v": 2, "sort": "date-new", "items": [], "patterns": [], "cols": 6, "rows": 3, "per": 6, "spare": 0, "nbox": 1}))
+    html = html.replace("{{STATE}}", json.dumps(state or {"v": 2, "sort": "date-new", "items": [], "patterns": [], "cols": 6, "rows": 3, "per": 6, "spare": 0, "nbox": 1, "showde": False}))
     return html.replace("{{CSS}}", css).replace("{{DATA}}", json.dumps(data, separators=(",", ":")))
