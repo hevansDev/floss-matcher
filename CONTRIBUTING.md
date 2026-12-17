@@ -81,5 +81,5 @@ The Mac build is ad-hoc signed and the Windows build is unsigned, so both show a
 ## Before you commit
 
 - Do not commit `build/`, `dist/`, `.briefcase/` or anyone's `collection.json`.
-- The `author`, `author_email` and `url` fields in `pyproject.toml` are placeholders. Replace them before publishing to a store.
+- If you fork the project, change `author`, `author_email` and `url` in `pyproject.toml` to your own details.
 - Keep the look: square corners, no gradients, plain old-style mobile layout.
