@@ -516,7 +516,7 @@ syncBrand();setSrc(find('dmc','304'));renderThreads();renderPats();
 document.addEventListener('click',e=>{const b=e.target.closest('.helpq');if(!b)return;const t=document.getElementById(b.getAttribute('aria-controls'));if(!t)return;const open=t.hidden;t.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false')});
 
 // Donation links. Fill in a URL to show the "Support this app" section; leave blank to hide it.
-const SUPPORT=[{name:"Ko-fi",url:""},{name:"GitHub Sponsors",url:""}];
+const SUPPORT=[{name:"Support on Ko-fi",url:"https://ko-fi.com/hughevans"}];
 (function(){const l=SUPPORT.filter(s=>/^https:\/\//.test(s.url));if(!l.length)return;
 document.getElementById('supporthd').hidden=false;document.getElementById('supportbox').hidden=false;
 document.getElementById('supportlinks').innerHTML=l.map(s=>`<a class="mini" style="display:inline-block;margin:0 8px 8px 0;padding:10px 14px;text-decoration:none" href="${s.url}" rel="noopener">${s.name}</a>`).join('');})();

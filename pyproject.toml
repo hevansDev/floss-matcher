@@ -4,7 +4,7 @@ requires = ["briefcase"]
 [tool.briefcase]
 project_name = "Floss Matcher"
 bundle = "io.github.flossmatcher"
-version = "0.1.0"
+version = "0.1.1"
 url = "https://example.com/floss-matcher"
 license.file = "LICENSE"
 author = "Floss Matcher contributors"
