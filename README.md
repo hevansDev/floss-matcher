@@ -76,6 +76,8 @@ Floss Matcher is free with no adverts. If it saves you time, you can [leave a ti
 
 ## Licence and credits
 
-The app's own code is under the MIT licence. Some of the colour data is under the GPL-3.0 licence, so the app as a whole is shared under those terms. The **Sources** tab in the app credits everyone whose data and tools it uses. Floss Matcher is not affiliated with DMC, Anchor, Cosmo or Madeira, and those names belong to their owners.
+Floss Matcher is free software, released under the **GNU General Public License, version 3** (GPL-3.0). You can use it, share it and change it, and anyone you pass it on to gets the same rights. See [LICENSE](LICENSE).
+
+Some bundled colour data and tools have their own licences, and two data sources have no declared licence. [NOTICE.md](NOTICE.md) and the **Sources** tab in the app list every one and credit its author. Floss Matcher is not affiliated with DMC, Anchor, Cosmo or Madeira, and those names belong to their owners.
 
 Want to help or build it yourself? See [CONTRIBUTING.md](CONTRIBUTING.md).

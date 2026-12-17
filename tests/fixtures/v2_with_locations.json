@@ -1,0 +1,7 @@
+{"v": 2, "sort": "location", "cols": 6, "rows": 3, "per": 6, "spare": 1, "nbox": 2, "showde": true,
+ "items": [
+  {"k": "dmc|666", "t": 1700000000000, "q": 3, "l": {"b": 1, "s": 1}},
+  {"k": "anchor|9046", "t": 1700000001000, "q": 1, "l": {"b": 1, "s": 2}},
+  {"k": "dmc|not-a-real-code", "t": null, "q": 2, "l": null}
+ ],
+ "patterns": [{"id": 1, "name": "Winter sampler", "text": "dmc 666, dmc 321", "brand": "dmc"}]}

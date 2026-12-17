@@ -13,11 +13,16 @@ pyproject.toml                    app name, version, platform requirements
 src/floss_matcher/
   app.py                          window, saving/loading, CSV dialogs, opening links
   page.py                         assembles the single page from the files below
+  store.py                        the save-file format (no GUI, so it is easy to test)
+  links.py                        which links open in the browser
   resources/ui.html               all screens and logic
   resources/app.css               style overrides and accessibility styles
   resources/data.json             colour data for all four brands
   resources/ratchet/              Ratchet CSS, icon font and licence
 .github/workflows/release.yml     builds and publishes releases
+.github/workflows/tests.yml       runs the tests on every push
+tests/                            automated tests (see Tests below)
+NOTICE.md                         licences of everything bundled
 ```
 
 ## Run it
@@ -39,33 +44,48 @@ Quicker than rebuilding the app. From the repository folder, with the virtual en
 
 ```
 python -I -c "
-import json, sys
+import sys
 sys.path.insert(0, 'src')
-from floss_matcher.app import EMPTY
 from floss_matcher.page import build_page
-open('page.html', 'w').write(build_page(EMPTY))"
+open('page.html', 'w').write(build_page())"
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
 Then open `http://127.0.0.1:8765/page.html`. Saving to disk only happens inside the real app, but everything else works.
 
-## Testing
+## Tests
 
-There is no automated test suite yet. Before sending a change, check by hand:
+```
+pip install -r requirements-dev.txt
+python -m playwright install chromium      # once; locally the tests use Google Chrome if it is installed
+python -m pytest tests
+```
 
-- **Run the page** as above and click through every tab at about 320 px and 375 px wide, and on a desktop width. Nothing should scroll sideways.
-- **Look for console errors** in your browser's developer tools.
-- **Saved data must survive.** Changes to the save format (`normalise()` in `app.py`) must read old files without losing or reordering any thread. Test with a copy of a real `collection.json`, never your only copy.
-- **Accessibility:** every button and field needs a name, text must have enough contrast, tap targets should be at least 44 px, and everything must work from the keyboard.
-- **Wording:** use British English and cross stitch terms ("stash", "skein", "bobbin", "shade"). In this app "chart" means a pattern, not a conversion table.
+The suite runs in about a minute and also runs on every push (`.github/workflows/tests.yml`). Browser tests are skipped, not failed, if no browser can be started.
 
-Adding real tests is a welcome contribution, especially for the colour maths (CIEDE2000), code lookup (leading zeros, ambiguous numbers) and the save-file migration.
+| File | What it protects |
+| --- | --- |
+| `test_store.py` | The save file. Old and new formats load without losing, changing or reordering a thread; bad values are repaired, never dropped. |
+| `test_data_and_page.py` | Colour data is complete and valid; the page cannot be broken by text a user typed; every source is credited; the project is GPL-3.0 throughout. |
+| `test_links.py` | Source links are real, safe, and open in the browser rather than inside the app. |
+| `test_browser_maths.py` | CIEDE2000 against the 27 published reference pairs, sRGB to Lab, and the closeness words. |
+| `test_browser_lookup.py` | Finding threads: leading zeros, case, numbers shared between brands, hex colours. |
+| `test_browser_collection.py` | Adding, skein counts, newest-first ordering, CSV export and import, and that what the page saves is what Python reads back. |
+| `test_browser_organise.py` | Box layouts (every thread gets its own place), overwrite warning, undo, pattern checking and removal. |
+| `test_browser_stash_controls.py` | Export and Remove all at the top, with a confirmation and undo. |
+| `test_browser_quality.py` | At 320, 375 and 1280 px: no sideways scrolling, no console errors, named controls, 44 px tap targets, contrast, keyboard use, pop-up hints, colour picker, British spelling. |
+
+Still checked by hand, because they need a person or a real device: how the app looks in the installed Mac or Windows window, the save dialogs, and opening links in the system browser.
+
+When you fix a bug, add a test that fails without the fix. The page-assembly test above exists because a pattern name containing `</script>` once broke the saved page.
+
+Adding to the tests is welcome, especially anywhere the suite does not look yet.
 
 ## Colour data
 
 Please keep `data.json` honest about where values come from, and credit every source on the **Sources** tab in `ui.html` and in `LICENSE`.
 
-- DMC, Cosmo, Madeira and Anchor values come from the sources listed on the Sources tab. Several are GPL-3.0, which is why the app as a whole is treated as GPL-3.0.
+- DMC, Cosmo, Madeira and Anchor values come from the sources listed on the Sources tab. Several are GPL-3.0, and the whole project is released under GPL-3.0 to match.
 - Do not add data whose licence you haven't checked. If a source has no licence, say so on the Sources tab.
 - Entry format: `dmc`/`cosmo`/`madeira` are `[code, hex, name]`. `anchor` is `[code, hex, DMC equivalents, name, measured]`.
 - Codes with leading zeros (such as Madeira `0101`) are stored with the zero. Lookups ignore leading zeros.
@@ -77,6 +97,10 @@ Please keep `data.json` honest about where values come from, and credit every so
 3. GitHub builds Windows and Mac packages and attaches them to a new release (`.github/workflows/release.yml`).
 
 The Mac build is ad-hoc signed and the Windows build is unsigned, so both show a warning on first launch. Proper signing needs an Apple Developer ID and a Windows code-signing certificate.
+
+## Licence of contributions
+
+The project is GPL-3.0 (see `LICENSE`). By sending a change you agree that it is released under the same licence. New Python files should start with `# SPDX-License-Identifier: GPL-3.0-only`.
 
 ## Before you commit
 
