@@ -25,3 +25,11 @@ requires = ["toga-gtk"]
 
 [tool.briefcase.app.floss-matcher.windows]
 requires = ["toga-winforms"]
+
+[tool.briefcase.app.floss-matcher.android]
+requires = ["toga-android"]
+base_theme = "Theme.MaterialComponents.Light.DarkActionBar"
+build_gradle_dependencies = ["com.google.android.material:material:1.12.0"]
+
+[tool.briefcase.app.floss-matcher.iOS]
+requires = ["toga-iOS", "std-nslog"]

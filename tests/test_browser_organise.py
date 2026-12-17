@@ -237,3 +237,99 @@ def test_compare_ranks_closest_first_and_reports_what_it_could_not_read(open_pag
     shown = page.evaluate("[...document.querySelectorAll('#cres .row .tag')].length")
     assert shown == 4 and ds == sorted(ds)
     assert "nonsense" in page.inner_text("#cerr")
+
+
+# --- boxes of different shapes -------------------------------------------------
+
+MIXED = [{"cols": 3, "rows": 2, "per": 4}, {"cols": 2, "rows": 2, "per": 3}]
+
+
+def mixed_state(keys):
+    st = stash(*keys)
+    st["boxes"] = MIXED
+    return st
+
+
+def test_saved_mixed_boxes_load_as_two_types(open_page):
+    page = open_page(mixed_state(many_threads(10)))
+    page.click("[data-tab=threads]")
+    page.evaluate("document.getElementById('boxmenu').open = true")
+    assert page.input_value("#bcols") == "3" and page.input_value("#bt1c") == "2"
+    assert saved(page)["boxes"] == MIXED
+
+
+def test_adding_a_type_and_removing_it_again(open_page):
+    page = open_page(stash(*many_threads(5)))
+    page.click("[data-tab=threads]")
+    page.evaluate("document.getElementById('boxmenu').open = true")
+    page.click("#baddtype")
+    page.fill("#bt1c", "2"); page.dispatch_event("#bt1c", "change")
+    assert len(saved(page)["boxes"]) == 2 and saved(page)["boxes"][1]["cols"] == 2
+    page.click("[data-trm='1']")
+    assert len(saved(page)["boxes"]) == 1 and page.locator("#bt1c").count() == 0
+
+
+def test_layout_fills_each_box_to_its_own_size(open_page):
+    keys = many_threads(40)
+    page = open_page(mixed_state(keys))
+    page.click("[data-tab=threads]")
+    page.evaluate("document.getElementById('boxmenu').open = true")
+    page.set_checked("#bsplit", False)
+    apply_layout(page)
+    items = saved(page)["items"]
+    seen = set()
+    for it in items:
+        b, s = it["l"]["b"], it["l"]["s"]
+        g = MIXED[min(b, len(MIXED)) - 1]
+        assert 1 <= s <= g["cols"] * g["rows"] * g["per"], (b, s)
+        assert (b, s) not in seen
+        seen.add((b, s))
+    boxes = {it["l"]["b"] for it in items}
+    assert boxes == set(range(1, max(boxes) + 1))
+    # box 1 holds 3x2 compartments of 4 bobbins, box 2 holds 2x2 of 3
+    assert sum(1 for it in items if it["l"]["b"] == 1) == 24
+    assert sum(1 for it in items if it["l"]["b"] == 2) == 12
+
+
+def test_location_text_uses_the_boxs_own_grid(open_page):
+    st = mixed_state(["dmc|310", "dmc|321"])
+    st["items"][0]["l"] = {"b": 2, "s": 4}   # box 2: 3 per compartment -> compartment 2 (A2), position 1
+    st["items"][1]["l"] = {"b": 1, "s": 5}   # box 1: 4 per compartment -> compartment 2 (A2), position 1
+    page = open_page(st)
+    assert page.evaluate("locText('dmc|310')") == "Box 2 · A2 · #1"
+    assert page.evaluate("locText('dmc|321')") == "Box 1 · A2 · #1"
+
+
+def test_editing_a_location_is_checked_against_that_box(open_page):
+    page = open_page(mixed_state(["dmc|310"]))
+    ok = page.evaluate("parseLoc(2,'B2',3)")          # box 2 is 2 across, 2 down, 3 per
+    assert ok == {"b": 2, "s": (1 * 2 + 1) * 3 + 3}
+    assert page.evaluate("parseLoc(2,'A3',1)") is None   # only 2 across in box 2
+    assert page.evaluate("parseLoc(2,'A1',4)") is None   # only 3 per compartment in box 2
+    assert page.evaluate("parseLoc(1,'A3',4)") is not None  # fine in box 1
+    assert page.evaluate("parseLoc(0,'A1',1)") is None
+
+
+def test_csv_export_and_import_keep_mixed_box_locations(open_page):
+    st = mixed_state(["dmc|310", "dmc|321"])
+    st["items"][0]["l"] = {"b": 2, "s": 7}
+    st["items"][1]["l"] = {"b": 1, "s": 10}
+    page = open_page(st)
+    csv = page.evaluate("buildCSV()")
+    assert "Box 2 · B1 · #1" in csv or "Box 2 · A3" in csv or "Box 2" in csv
+    rows = [r.split(",") for r in csv.strip().split("\r\n")]
+    head = rows[0]
+    b_i, c_i, p_i = head.index("Box"), head.index("Compartment"), head.index("Position")
+    for r in rows[1:]:
+        if r[1] == "310":
+            assert (r[b_i], r[c_i], r[p_i]) == ("2", "B1", "1")
+            assert page.evaluate("parseLoc(2,'B1',1)") == {"b": 2, "s": 7}
+        if r[1] == "321":
+            assert (r[b_i], r[c_i], r[p_i]) == ("1", "A3", "2")
+            assert page.evaluate("parseLoc(1,'A3',2)") == {"b": 1, "s": 10}
+
+
+def test_a_box_beyond_the_ones_you_own_reuses_the_last_shape(open_page):
+    page = open_page(mixed_state(["dmc|310"]))
+    assert page.evaluate("boxOf(7)") == MIXED[1]
+    assert page.evaluate("capacity(7)") == 2 * 2 * 3

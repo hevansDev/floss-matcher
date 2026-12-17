@@ -127,3 +127,27 @@ input[type=checkbox]{width:24px!important;height:24px!important;vertical-align:m
 .hexrow #hexin{flex:1;min-width:0}
 input[type=color]{width:44px;min-width:44px;height:44px;flex:none;margin:0;padding:3px;border:2px solid #0a58ca;background:#fff;cursor:pointer}
 .mrow{display:flex;gap:8px}.mrow .btn{flex:1;margin:0;min-height:44px}
+
+/* ---- Desktop: a full-window layout with a side menu instead of the bottom tab bar ---- */
+@media (min-width:900px){
+ .content,.bar-tab{max-width:none;margin-left:0;margin-right:0}
+ .bar-nav .title{position:absolute;left:236px;right:0;width:auto;margin:0;text-align:left;font-size:18px}
+ .bar-tab{position:fixed;top:44px;bottom:0;left:0;right:auto;width:220px;height:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border-top:0;border-right:1px solid #c8c7cc;padding-top:8px;table-layout:auto}
+ .bar-tab .tab-item{display:flex;flex:none;align-items:center;gap:12px;width:auto;height:52px;min-height:52px;padding:0 20px;text-align:left;box-shadow:none;border-bottom:1px solid #e3e3e6}
+ .bar-tab .tab-item .icon{position:static;top:auto;width:auto;height:auto;padding:0;font-size:24px;margin:0}
+ .bar-tab .tab-item .icon ~ .tab-label{display:inline;margin:0}
+ .bar-tab .tab-label,.bar-tab .tab-item .tab-label{font-size:15px!important}
+ .bar-tab .tab-item.active{box-shadow:inset 4px 0 0 #0a58ca;background:#fff}
+ .bar-tab .tab-item:focus-visible{outline-offset:-4px}
+ .bar-tab ~ .content,.content{margin-left:220px;padding:44px 0 24px 0;width:auto}
+ .page.on{max-width:1500px;padding:0 24px}
+ .page .pad,.page .submenu{max-width:980px}
+ /* long lists run in columns so a wide window is used, with headings across the full width */
+ #res,#tres,#cres,#pres{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));column-gap:24px;align-items:start}
+ #res>*:not(.row),#tres>*:not(.row),#cres>*:not(.row),#pres>*:not(.row){grid-column:1/-1}
+ #bplanout{display:block}
+ #bplanout .bx{max-width:760px}
+ .sources-wrap,#p-sources .pad{max-width:900px}
+ .row{border-bottom:1px solid #e3e3e6}
+}
+@media (min-width:1500px){.page.on{padding:0 40px}}

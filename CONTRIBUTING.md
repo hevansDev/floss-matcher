@@ -107,3 +107,17 @@ The project is GPL-3.0 (see `LICENSE`). By sending a change you agree that it is
 - Do not commit `build/`, `dist/`, `.briefcase/` or anyone's `collection.json`.
 - If you fork the project, change `author`, `author_email` and `url` in `pyproject.toml` to your own details.
 - Keep the look: square corners, no gradients, plain old-style mobile layout.
+
+## Phones and tablets (work in progress)
+
+The project has Android and iOS targets in `pyproject.toml`.
+
+```bash
+briefcase create android && briefcase build android && briefcase run android   # needs no extra install: Briefcase fetches the JDK and Android SDK
+briefcase create iOS && briefcase build iOS && briefcase run iOS               # needs the full Xcode app, on a Mac
+```
+
+- A debug Android build (about 43 MB) was built successfully. It has not yet been run on a phone or emulator.
+- iOS has not been built: it needs full Xcode, not just the command line tools.
+- Toga has no file dialogs on phones, so CSV import and export are hidden there (the page is told with `build_page(..., mobile=True)`). A share-sheet export would replace them.
+- Desktop windows 900 px wide or more get a side menu and results in columns (`@media (min-width:900px)` at the end of `app.css`). Below that you get the phone layout.

@@ -319,3 +319,49 @@ def test_each_match_shows_the_target_beside_the_match_with_a_word(open_page):
     assert first.locator(".pair i").count() == 2
     assert first.locator(".tag").inner_text() in {"Identical", "Near match", "Very close", "Close", "Similar", "Different"}
     assert "Target on the left" in first.locator(".pair").get_attribute("aria-label")
+
+
+# --- desktop layout -------------------------------------------------------------
+
+def test_wide_windows_get_a_side_menu_and_narrow_ones_keep_the_bottom_bar(open_page):
+    wide = open_page(stash("dmc|310"), width=1280, height=800)
+    box = wide.evaluate("(() => { const r = document.querySelector('.bar-tab').getBoundingClientRect(); return {l: r.left, w: r.width, h: r.height} })()")
+    assert box["l"] == 0 and 180 <= box["w"] <= 260 and box["h"] > 400
+    narrow = open_page(stash("dmc|310"), width=390, height=844)
+    nb = narrow.evaluate("(() => { const r = document.querySelector('.bar-tab').getBoundingClientRect(); return {w: r.width, h: r.height, top: r.top} })()")
+    assert nb["w"] >= 380 and nb["h"] < 80 and nb["top"] > 700
+
+
+def test_wide_windows_show_match_results_in_columns(open_page):
+    page = open_page(stash("dmc|310"), width=1440, height=900)
+    xs = page.evaluate("[...document.querySelectorAll('#res .row')].slice(0, 6).map(r => Math.round(r.getBoundingClientRect().left))")
+    assert len(set(xs)) >= 2, xs
+
+
+def test_content_is_not_hidden_under_the_header_on_desktop(open_page):
+    page = open_page(stash("dmc|310"), width=1280, height=800)
+    head = page.evaluate("document.querySelector('.bar-nav').getBoundingClientRect().bottom")
+    first = page.evaluate("document.querySelector('#p-match').getBoundingClientRect().top")
+    assert first >= head - 1
+
+
+def test_phones_hide_csv_import_and_export_because_they_cannot_open_file_dialogs(browser, tmp_path):
+    from floss_matcher.page import build_page
+    from floss_matcher.store import normalise
+    path = tmp_path / "phone.html"
+    path.write_text(build_page(normalise(stash("dmc|310")), mobile=True), encoding="utf-8")
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    try:
+        page.goto(path.as_uri())
+        page.click("[data-tab=threads]")
+        assert not page.locator("#texp").is_visible() and not page.locator("#timp").is_visible()
+        assert "desktop app" in page.inner_text("#texpmsg")
+        assert page.locator("#tclr").is_visible()
+    finally:
+        page.close()
+
+
+def test_desktop_build_still_shows_csv_import_and_export(open_page):
+    page = open_page(stash("dmc|310"))
+    page.click("[data-tab=threads]")
+    assert page.locator("#texp").is_visible() and page.locator("#timp").is_visible()

@@ -57,8 +57,8 @@ class FlossMatcher(toga.App):
     def startup(self):
         self.saved = self.load_collection()
         self.view = toga.WebView(style=Pack(flex=1), on_navigation_starting=self.on_nav)
-        self.view.set_content("https://floss-matcher.invalid/", build_page(self.saved))
-        self.main_window = toga.MainWindow(title=self.formal_name, size=(420, 760))
+        self.view.set_content("https://floss-matcher.invalid/", build_page(self.saved, mobile=toga.platform.current_platform in ("android", "iOS")))
+        self.main_window = toga.MainWindow(title=self.formal_name, size=(1180, 800))
         self.main_window.content = self.view
         self.main_window.show()
         self.loop.create_task(self.persist_loop())

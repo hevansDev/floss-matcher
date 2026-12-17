@@ -123,3 +123,39 @@ def test_saved_patterns_survive_and_broken_ones_are_dropped():
 def test_sort_defaults_when_missing():
     assert normalise({"items": []})["sort"] == "date-new"
     assert normalise({"items": [], "sort": ""})["sort"] == "date-new"
+
+
+# --- boxes of different shapes -------------------------------------------------
+
+def test_old_single_shape_file_becomes_that_many_identical_boxes():
+    out = normalise({"cols": 4, "rows": 2, "per": 5, "nbox": 3})
+    assert out["boxes"] == [{"cols": 4, "rows": 2, "per": 5}] * 3
+    assert out["nbox"] == 3
+
+
+def test_mixed_boxes_are_kept_in_order_and_describe_box_one_in_the_old_fields():
+    boxes = [{"cols": 6, "rows": 3, "per": 6}, {"cols": 4, "rows": 4, "per": 3}, {"cols": 6, "rows": 3, "per": 6}]
+    out = normalise({"boxes": boxes})
+    assert out["boxes"] == boxes
+    assert (out["cols"], out["rows"], out["per"], out["nbox"]) == (6, 3, 6, 3)
+
+
+def test_unreadable_box_takes_the_shape_of_the_one_before_so_numbers_never_shift():
+    out = normalise({"boxes": [{"cols": 4, "rows": 4, "per": 3}, {"cols": "x"}, {"cols": 6, "rows": 3, "per": 6}]})
+    assert out["boxes"][1] == {"cols": 4, "rows": 4, "per": 3}
+    assert out["boxes"][2] == {"cols": 6, "rows": 3, "per": 6}
+
+
+def test_spare_cannot_exceed_the_smallest_box():
+    out = normalise({"boxes": [{"cols": 6, "rows": 3, "per": 6}, {"cols": 2, "rows": 2, "per": 2}], "spare": 3})
+    assert out["spare"] == 0
+    assert normalise({"boxes": [{"cols": 6, "rows": 3, "per": 6}, {"cols": 2, "rows": 2, "per": 3}], "spare": 2})["spare"] == 2
+
+
+def test_normalising_mixed_boxes_twice_changes_nothing():
+    once = normalise({"boxes": [{"cols": 6, "rows": 3, "per": 6}, {"cols": 4, "rows": 4, "per": 3}], "spare": 1})
+    assert normalise(once) == once
+
+
+def test_box_list_is_capped_at_99():
+    assert len(normalise({"boxes": [{"cols": 2, "rows": 2, "per": 2}] * 150})["boxes"]) == 99

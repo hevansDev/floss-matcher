@@ -3,7 +3,8 @@
 """Save-file format. Kept free of any GUI imports so it can be tested on its own."""
 
 
-EMPTY = {"v": 2, "sort": "date-new", "items": [], "patterns": [], "cols": 6, "rows": 3, "per": 6, "spare": 0, "nbox": 1, "showde": False}
+EMPTY = {"v": 2, "sort": "date-new", "items": [], "patterns": [], "cols": 6, "rows": 3, "per": 6, "spare": 0, "nbox": 1, "showde": False,
+         "boxes": [{"cols": 6, "rows": 3, "per": 6}]}
 
 
 def normalise(data) -> dict:
@@ -13,7 +14,7 @@ def normalise(data) -> dict:
     if isinstance(data, list):
         data = {"items": data}
     if not isinstance(data, dict):
-        return dict(EMPTY, items=[])
+        return dict(EMPTY, items=[], patterns=[], boxes=[dict(EMPTY["boxes"][0])])
     items = []
     for x in data.get("items", []):
         if isinstance(x, str):
@@ -37,6 +38,30 @@ def normalise(data) -> dict:
         v = data.get(name)
         return v if isinstance(v, int) and not isinstance(v, bool) and lo <= v <= hi else default
 
-    per = num("per", 1, 50, 6)
-    geometry = {"cols": num("cols", 1, 30, 6), "rows": num("rows", 1, 26, 3), "per": per, "spare": num("spare", 0, per - 1, 0), "nbox": num("nbox", 1, 99, 1), "showde": bool(data.get("showde", False))}
+    legacy = {"cols": num("cols", 1, 30, 6), "rows": num("rows", 1, 26, 3), "per": num("per", 1, 50, 6)}
+    # Boxes are a flat list, one entry per box, so box numbers in saved locations never shift.
+    # An entry that can't be read takes the shape of the box before it (or the old single-shape settings).
+    def box(g):
+        if not isinstance(g, dict):
+            return None
+        out = {}
+        for name, hi in (("cols", 30), ("rows", 26), ("per", 50)):
+            v = g.get(name)
+            if not (isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= hi):
+                return None
+            out[name] = v
+        return out
+
+    raw = data.get("boxes")
+    boxes = []
+    if isinstance(raw, list) and raw:
+        for g in raw[:99]:
+            boxes.append(box(g) or (dict(boxes[-1]) if boxes else dict(legacy)))
+    else:
+        boxes = [dict(legacy) for _ in range(num("nbox", 1, 99, 1))]
+    first = boxes[0]
+    spare = num("spare", 0, min(g["per"] for g in boxes) - 1, 0)
+    # The old single-shape fields stay in the file, describing box 1, so older readers still work.
+    geometry = {"cols": first["cols"], "rows": first["rows"], "per": first["per"], "spare": spare,
+                "nbox": len(boxes), "boxes": boxes, "showde": bool(data.get("showde", False))}
     return {"v": 2, "sort": data.get("sort") or "date-new", "items": items, "patterns": patterns, **geometry}
