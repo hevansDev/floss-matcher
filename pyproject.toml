@@ -1,0 +1,27 @@
+[build-system]
+requires = ["briefcase"]
+
+[tool.briefcase]
+project_name = "Floss Matcher"
+bundle = "io.github.flossmatcher"
+version = "0.1.0"
+url = "https://example.com/floss-matcher"
+license.file = "LICENSE"
+author = "Floss Matcher contributors"
+author_email = "floss-matcher@example.com"
+
+[tool.briefcase.app.floss-matcher]
+formal_name = "Floss Matcher"
+description = "Compare DMC and Anchor embroidery floss colours"
+sources = ["src/floss_matcher"]
+test_sources = []
+requires = ["toga"]
+
+[tool.briefcase.app.floss-matcher.macOS]
+requires = ["toga-cocoa", "std-nslog"]
+
+[tool.briefcase.app.floss-matcher.linux]
+requires = ["toga-gtk"]
+
+[tool.briefcase.app.floss-matcher.windows]
+requires = ["toga-winforms"]

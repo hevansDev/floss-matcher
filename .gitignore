@@ -1,0 +1,4 @@
+build/
+dist/
+.briefcase/
+__pycache__/
