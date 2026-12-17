@@ -1,6 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 Hugh Evans
 """Assembles the single HTML page shown in the app's WebView."""
 import base64
 import json
+import re
 from pathlib import Path
 
 RES = Path(__file__).parent / "resources"
@@ -19,5 +22,15 @@ def build_page(state=None) -> str:
 
     data = json.loads((RES / "data.json").read_text(encoding="utf-8"))
     html = (RES / "ui.html").read_text(encoding="utf-8")
-    html = html.replace("{{STATE}}", json.dumps(state or {"v": 2, "sort": "date-new", "items": [], "patterns": [], "cols": 6, "rows": 3, "per": 6, "spare": 0, "nbox": 1, "showde": False}))
-    return html.replace("{{CSS}}", css).replace("{{DATA}}", json.dumps(data, separators=(",", ":")))
+    state = state or {"v": 2, "sort": "date-new", "items": [], "patterns": [], "cols": 6, "rows": 3, "per": 6, "spare": 0, "nbox": 1, "showde": False}
+    values = {"STATE": _js_json(state), "CSS": css, "DATA": _js_json(data, compact=True)}
+    # One pass, so text inside the saved state (a pattern name, say) is never mistaken for a placeholder.
+    return re.sub(r"\{\{(STATE|CSS|DATA)\}\}", lambda m: values[m.group(1)], html)
+
+
+def _js_json(obj, compact=False) -> str:
+    """JSON that is safe to put inside a <script> element: nothing the user typed can close it."""
+    text = json.dumps(obj, separators=(",", ":") if compact else None)
+    for char, escaped in (("<", "\\u003c"), (">", "\\u003e"), ("&", "\\u0026"), ("\u2028", "\\u2028"), ("\u2029", "\\u2029")):
+        text = text.replace(char, escaped)
+    return text

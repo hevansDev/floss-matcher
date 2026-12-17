@@ -18,7 +18,7 @@
  <div class="pad"><div class="segmented-control" id="brand" role="group" aria-label="Brand of the thread to match">
   <a class="control-item active" data-b="dmc" role="button" tabindex="0" aria-pressed="true">DMC</a><a class="control-item" data-b="anchor" role="button" tabindex="0" aria-pressed="false">Anchor</a><a class="control-item" data-b="cosmo" role="button" tabindex="0" aria-pressed="false">Cosmo</a><a class="control-item" data-b="madeira" role="button" tabindex="0" aria-pressed="false">Madeira</a></div></div>
  <div class="pad" style="padding-top:0"><input type="text" id="code" list="codes" placeholder="Thread number, e.g. 310" autocomplete="off">
-  <input type="text" id="hexin" placeholder="…or a hex colour, e.g. #a10c39" autocomplete="off" style="margin-bottom:0"></div>
+  <div class="hexrow"><input type="text" id="hexin" placeholder="…or a hex colour, e.g. #a10c39" autocomplete="off" style="margin-bottom:0"><input type="color" id="hexpick" value="#a10c39" aria-label="Pick a colour from a colour chooser" title="Pick a colour"></div></div>
  <div class="err" id="cmsg"></div>
  <datalist id="codes"></datalist>
  <div class="tgt" id="tgt1"></div>
@@ -39,6 +39,12 @@
   <div class="err" id="terr" role="alert" style="display:none;padding-left:0"></div>
   <div class="note" id="texpmsg" role="status" aria-live="polite" style="display:none;padding:4px 0 6px"></div>
 </div>
+ <div class="pad manage" id="tclrw" style="display:none;background:#fff;padding-top:0">
+  <div class="mrow"><button class="btn btn-primary btn-outlined" id="texp">Export as CSV</button><button class="btn btn-negative btn-outlined" id="tclr">Remove all…</button></div>
+  <div class="note" id="texpmsg2" role="status" aria-live="polite" style="display:none;padding:4px 0 6px"></div>
+  <div class="src" id="tclrask" hidden style="border-left:4px solid #ff3b30;padding-left:10px;margin:8px 0 0"><b id="tclrq">Remove everything from My stash?</b><small>This deletes every thread, skein count and box location. Export a CSV first if you want a copy. You can undo straight afterwards.</small><div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-negative btn-block" id="tclryes" style="margin:0">Yes, remove all</button><button class="btn btn-outlined btn-block" id="tclrno" style="margin:0">Cancel</button></div></div>
+  <div class="src" id="tclrundo" hidden style="border-left:4px solid #007aff;padding-left:10px;margin:8px 0 0"><b>Removed everything from My stash.</b> <button class="mini" id="tclrundobtn" style="margin-left:6px">Undo</button></div>
+ </div>
  <details id="boxmenu" class="submenu"><summary>Box locations &amp; organisation <span class="chev">›</span></summary>
  <div class="pad" style="background:#fff;padding-bottom:10px">
   <div class="hh" style="margin-bottom:4px"><b>Your boxes</b><button class="helpq" aria-expanded="false" aria-controls="h-box" aria-label="Help: your boxes"><span>?</span></button></div>
@@ -62,9 +68,8 @@
   <option value="date-new">Date added: newest first</option><option value="date-old">Date added: oldest first</option>
   <option value="num">Number: low to high</option><option value="num-desc">Number: high to low</option>
   <option value="colour">Colour: rainbow order</option><option value="light">Lightness: dark to light</option><option value="light-desc">Lightness: light to dark</option>
-  <option value="brand">Brand, then number</option><option value="loc">Location: box, then slot</option><option value="qty">Skeins: most first</option><option value="name">Name: A to Z</option></select></div></div>
+  <option value="brand">Brand, then number</option><option value="loc">Location: box, then compartment</option><option value="qty">Skeins: most first</option><option value="name">Name: A to Z</option></select></div></div>
  <div id="tres"></div>
- <div class="pad" id="tclrw" style="display:none"><button class="btn btn-primary btn-outlined btn-block" id="texp">Export collection as CSV</button><div class="note" id="texpmsg2" role="status" aria-live="polite" style="display:none;padding:4px 0 10px"></div><button class="btn btn-negative btn-outlined btn-block" id="tclr">Remove all</button></div>
 </div>
 
 <div class="page" id="p-pattern" role="tabpanel">
@@ -98,34 +103,40 @@
 </div>
 
 <div class="page" id="p-sources" role="tabpanel">
+ <div class="hd">Licence</div>
+ <div class="src"><b>Floss Matcher</b>
+  Free software under the GNU General Public License, version 3 (GPL-3.0). Copyright 2026 Hugh Evans. You may use, share and change it, and anyone you pass it to gets the same rights. It comes with no warranty.
+  <small>Source code, the full licence and a list of bundled parts: <a href="https://github.com/hevansDev/floss-matcher" rel="noopener">github.com/hevansDev/floss-matcher</a></small></div>
+ <div class="src"><b>Bundled colour data and tools</b>
+  Each source below keeps its own licence, shown under its name. Where it says “No licence declared”, the author has not given permission to reuse their data. Those values are included as factual reference colours, credited here, and are not relicensed by this app. If you wrote one of them and would like it removed or credited differently, please open an issue on the repository.</div>
  <div class="hd">Colour data</div>
  <div class="src"><b>DMC reference colours</b>
   Hex values and shade names for 456 DMC shades, plus DMC to Anchor cross-reference codes. DMC’s newer shades 01 to 35 come from Embroiderly (below).
-  <small>HoangEditor/embroidery-floss-matcher · backend/colors.json · github.com/HoangEditor/embroidery-floss-matcher</small>
-  <em>No licence declared in the repository.</em></div>
+  <small>HoangEditor/embroidery-floss-matcher · backend/colors.json · <a href="https://github.com/HoangEditor/embroidery-floss-matcher" rel="noopener">github.com/HoangEditor/embroidery-floss-matcher</a></small>
+  <em>No licence declared by the author; not relicensed by this app.</em></div>
  <div class="src"><b>DMC to Anchor cross-reference</b>
   A second, larger set of paired DMC and Anchor numbers, used for 338 of the 445 Anchor numbers covered.
-  <small>ljcortesr/colorPalette · Palette.js · github.com/ljcortesr/colorPalette</small>
-  <em>No licence declared in the repository.</em></div>
+  <small>ljcortesr/colorPalette · Palette.js · <a href="https://github.com/ljcortesr/colorPalette" rel="noopener">github.com/ljcortesr/colorPalette</a></small>
+  <em>No licence declared by the author; not relicensed by this app.</em></div>
  <div class="src"><b>DMC shades 01 to 35</b>
   Colour values and names for DMC’s newer shades 01 to 35. They were sampled from a colour card, so they were measured differently from the other DMC values, and can sit slightly apart from them.
-  <small>Embroiderly · app/public/palettes/DMC.embpal · github.com/embroidery-space/embroiderly</small>
+  <small>Embroiderly · app/public/palettes/DMC.embpal · <a href="https://github.com/embroidery-space/embroiderly" rel="noopener">github.com/embroidery-space/embroiderly</a></small>
   <em>Embroiderly is licensed GPL-3.0.</em></div>
  <div class="src"><b>Cosmo colour values</b>
   Colour values for 500 Cosmo (Lecien) stranded cotton shades, sampled from the 2020 Cosmo colour card. The source has no shade names, so Cosmo threads show a number only.
-  <small>tallcoleman/CosmoToRGB · Cosmo_2020–500.csv · github.com/tallcoleman/CosmoToRGB</small>
+  <small>tallcoleman/CosmoToRGB · Cosmo_2020–500.csv · <a href="https://github.com/tallcoleman/CosmoToRGB" rel="noopener">github.com/tallcoleman/CosmoToRGB</a></small>
   <em>MIT licence.</em></div>
  <div class="src"><b>Madeira colour values</b>
   Colour values and names for 369 Madeira stranded cotton shades. Madeira numbers are shown with their leading zero, for example 0101; typing 101 finds the same shade.
-  <small>Embroiderly · app/public/palettes/Madeira.embpal · github.com/embroidery-space/embroiderly</small>
+  <small>Embroiderly · app/public/palettes/Madeira.embpal · <a href="https://github.com/embroidery-space/embroiderly" rel="noopener">github.com/embroidery-space/embroiderly</a></small>
   <em>Embroiderly is licensed GPL-3.0.</em></div>
  <div class="src"><b>Anchor colour values</b>
   Colour values and names for 444 Anchor stranded cotton shades, including numbers 241, 830 and 1046. These are the Anchor swatches you see in this app. They were sampled from a colour card, not measured from skeins, so they can differ a little from the thread in your hand.
-  <small>Embroiderly · app/public/palettes/Anchor.embpal · github.com/embroidery-space/embroiderly</small>
+  <small>Embroiderly · app/public/palettes/Anchor.embpal · <a href="https://github.com/embroidery-space/embroiderly" rel="noopener">github.com/embroidery-space/embroiderly</a></small>
   <em>Embroiderly is licensed GPL-3.0.</em></div>
  <div class="src"><b>Anchor names and extra cross-references</b>
   Anchor shade names, and a DMC equivalent for 88 more Anchor numbers (such as 335, which converts to DMC 606), found by matching Ink/Stitch’s Anchor and DMC palettes. The pairings are shown as “equivalent: DMC …” and the names are used where available. Swatch colours do not come from this source.
-  <small>Ink/Stitch · palettes/InkStitch Anchor.gpl and InkStitch DMC.gpl · github.com/inkstitch/inkstitch</small>
+  <small>Ink/Stitch · palettes/InkStitch Anchor.gpl and InkStitch DMC.gpl · <a href="https://github.com/inkstitch/inkstitch" rel="noopener">github.com/inkstitch/inkstitch</a></small>
   <em>Ink/Stitch is licensed GPL-3.0.</em></div>
  <div class="src"><b>DMC and Anchor</b>
   DMC is a trademark of DMC; Anchor is a trademark of Coats; Cosmo is a trademark of Lecien; Madeira is a trademark of Madeira. Thread names, numbers and colours belong to their owners. This app is not affiliated with or endorsed by any of these companies.</div>
@@ -144,11 +155,11 @@
  <div class="src"><label style="display:flex;gap:10px;align-items:center;margin:0;font-size:16px;color:#111"><input type="checkbox" id="showde" style="margin:0"> Show ΔE numbers next to each match</label></div>
  <div class="hd">Interface</div>
  <div class="src"><b>Ratchet 2.0.2 and iOS theme</b>
-  Mobile UI stylesheet and icon font, MIT licence. Copyright 2014 Connor Sears and other contributors. Corners squared by local overrides.
-  <small>github.com/twbs/ratchet</small></div>
+  Mobile UI stylesheet and icon font, MIT licence (its licence file is included in the source). Copyright 2014 Connor Sears and other contributors. Corners squared by local overrides.
+  <small><a href="https://github.com/twbs/ratchet" rel="noopener">github.com/twbs/ratchet</a></small></div>
  <div class="src"><b>BeeWare Toga and Briefcase</b>
-  Native app shell and packaging, BSD 3-Clause licence.
-  <small>beeware.org</small></div>
+  Native app shell and packaging, BSD 3-Clause licence. Not copied into this app’s source.
+  <small><a href="https://beeware.org" rel="noopener">beeware.org</a></small></div>
 </div>
 
 </div>
@@ -209,6 +220,7 @@ const targetSub=()=>(st.src?st.src.n+' · ':'')+st.hex.toUpperCase();
 function tgtHtml(){return`<div class="sw" style="background:${st.hex}"></div><div><b>${esc(targetTitle())}</b><small>${esc(targetSub())}</small></div>`}
 
 function renderMatch(){
+ if($('hexpick'))$('hexpick').value=/^#[0-9a-f]{6}$/i.test(st.hex)?st.hex.toLowerCase():'#a10c39';
  const srcLab=lab(st.hex),show=$('show').value,n=+$('n').value;
  let list=T.filter(t=>show==='both'||(show==='mine'?have(key(t)):t.b===show));if(st.src)list=list.filter(t=>t!==st.src);
  list=list.map(t=>({t,d:dE(srcLab,t.lab)})).sort((a,b)=>a.d-b.d).slice(0,n);
@@ -289,7 +301,7 @@ function renderThreads(){
  $('tbox').innerHTML=opts;if(![...$('tbox').options].some(o=>o.value===st.boxFilter))st.boxFilter='all';$('tbox').value=st.boxFilter;
  const tq=($('tfind').value||'').trim().toLowerCase();const hit=t=>!tq||[t.b,t.c,t.b+' '+t.c,t.n,t.nm,t.l?locText(t.k):''].join(' ').toLowerCase().includes(tq);
  const items=all.filter(hit).filter(t=>st.boxFilter==='all'||(st.boxFilter==='none'?!t.l:(t.l&&String(t.l.b)===st.boxFilter))).sort(sorters[st.sort]||sorters['date-new']);
- $('thd').textContent='My stash ('+items.length+' · '+items.reduce((a,t)=>a+t.q,0)+' skeins)';$('tclrw').style.display=all.length?'block':'none';
+ $('thd').textContent='My stash ('+items.length+' · '+items.reduce((a,t)=>a+t.q,0)+' skeins)';$('tclrw').style.display=(all.length||st.clrUndo)?'block':'none';if(all.length)$('tclrundo').hidden=true;
  let lastG=null;
  $('tres').innerHTML=items.length?items.map(t=>{const g=t.l?t.l.b+'|'+slotInfo(t.l.s).comp:'';let head='';
   if(st.sort==='loc'&&g!==lastG){lastG=g;head=`<div class="hd">${g?'Box '+t.l.b+' · compartment '+slotInfo(t.l.s).comp:'No location'}</div>`}
@@ -407,7 +419,10 @@ $('tadd').onclick=()=>{addThreads($('tin').value);$('tin').value=''};
 $('tin').onkeydown=e=>{if(e.key==='Enter'){addThreads($('tin').value);$('tin').value=''}};
 $('tres').onclick=e=>{if(locClick(e))return;const q=e.target.closest('[data-q]');if(q){const v=q.dataset.q,i=v.lastIndexOf('|'),k=v.slice(0,i);st.qty[k]=Math.max(0,Math.min(999,(st.qty[k]??1)+ +v.slice(i+1)));saveColl();renderThreads();return}
  const r=e.target.closest('[data-rm]');if(r)toggleOwn(r.dataset.rm)};
-$('tclr').onclick=()=>{st.coll=[];st.dates={};st.qty={};st.loc={};saveColl();renderThreads();renderMatch()};
+$('tclr').onclick=()=>{const n=st.coll.length;$('tclrq').textContent='Remove all '+n+' thread'+(n===1?'':'s')+' from My stash?';$('tclrundo').hidden=true;$('tclrask').hidden=false;$('tclryes').focus({preventScroll:true})};
+$('tclrno').onclick=()=>{$('tclrask').hidden=true;$('tclr').focus()};
+$('tclryes').onclick=()=>{st.clrUndo={coll:st.coll.slice(),dates:{...st.dates},qty:{...st.qty},loc:{...st.loc}};st.coll=[];st.dates={};st.qty={};st.loc={};$('tclrask').hidden=true;saveColl();renderThreads();renderMatch();$('tclrw').style.display='block';$('tclrundo').hidden=false};
+$('tclrundobtn').onclick=()=>{const s=st.clrUndo;if(!s)return;st.coll=s.coll;st.dates=s.dates;st.qty=s.qty;st.loc=s.loc;st.clrUndo=null;$('tclrundo').hidden=true;saveColl();renderThreads();renderMatch()};
 function parsePattern(text,defB){const found=[],bad=[],seen=new Set();
  text.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(p=>{
   const m=p.match(/^(dmc|anchor|cosmo|madeira)?\s*([a-z]?\d+|ecru|white|blanc)\b/i);if(!m){bad.push(p);return}
@@ -476,6 +491,7 @@ $('pres').onclick=e=>{const sh=e.target.closest('[data-shop]');if(sh){shopList(s
  if(o){toggleOwn(o.dataset.pown);runPattern()}};
 $('brand').onclick=e=>{const b=e.target.dataset.b;if(!b)return;st.brand=b;syncBrand();const t=find(b,$('code').value);if(t)setSrc(t)};
 $('code').oninput=()=>{const v=$('code').value.trim(),t=find(st.brand,v);if(t)setSrc(t);$('cmsg').textContent=v&&!t&&/^\d+$/.test(v.replace(/^0+/,''))&&v.length>=2?bn(st.brand)+' '+v+' isn’t in the colour data. Enter its hex below instead.':''};
+$('hexpick').oninput=e=>{$('hexin').value=e.target.value;$('hexin').dispatchEvent(new Event('input'))};
 $('hexin').oninput=e=>{const h=parseHex(e.target.value);if(!h)return;st.hex=h;st.src=null;$('code').value='';renderMatch();renderCompare()};
 $('show').onchange=renderMatch;$('n').onchange=renderMatch;
 $('res').onclick=e=>{const o=e.target.closest('[data-own]');
@@ -513,7 +529,22 @@ syncBrand();setSrc(find('dmc','304'));renderThreads();renderPats();
   const j=e.key==='ArrowRight'?(i+1)%t.length:e.key==='ArrowLeft'?(i+t.length-1)%t.length:-1;if(j>=0){e.preventDefault();t[j].focus();t[j].click()}});
 })();
 
-document.addEventListener('click',e=>{const b=e.target.closest('.helpq');if(!b)return;const t=document.getElementById(b.getAttribute('aria-controls'));if(!t)return;const open=t.hidden;t.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false')});
+(function(){let openBtn=null;
+ const close=(back)=>{if(!openBtn)return;const t=document.getElementById(openBtn.getAttribute('aria-controls'));if(t)t.hidden=true;openBtn.setAttribute('aria-expanded','false');if(back)openBtn.focus();openBtn=null};
+ const place=(b,t)=>{const r=b.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight,m=10;
+  t.style.left=m+'px';t.style.right=m+'px';t.style.width='auto';
+  const top=Math.min(r.bottom+4,vh-120);t.style.top=top+'px';t.style.maxHeight=Math.max(120,vh-top-60)+'px'};
+ document.addEventListener('click',e=>{const b=e.target.closest('.helpq');
+  if(b){const t=document.getElementById(b.getAttribute('aria-controls'));if(!t)return;
+   if(openBtn===b){close();return}close();t.hidden=false;place(b,t);b.setAttribute('aria-expanded','true');openBtn=b;
+   const x=t.querySelector('.helpclose');if(x)x.focus({preventScroll:true});return}
+  if(e.target.closest('.helpclose')){close(true);return}
+  if(openBtn&&!e.target.closest('.helptxt'))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openBtn){e.preventDefault();close(true)}});
+ window.addEventListener('resize',()=>{if(openBtn){const t=document.getElementById(openBtn.getAttribute('aria-controls'));place(openBtn,t)}});
+ document.addEventListener('scroll',e=>{if(e.target.closest&&e.target.closest('.helptxt'))return;close()},true);
+ document.querySelectorAll('.helptxt').forEach(t=>{t.setAttribute('role','note');if(!t.querySelector('.helpclose'))t.insertAdjacentHTML('beforeend','<button type="button" class="helpclose">Close</button>')});
+})();
 
 // Donation links. Fill in a URL to show the "Support this app" section; leave blank to hide it.
 const SUPPORT=[{name:"Support on Ko-fi",url:"https://ko-fi.com/hughevans"}];
