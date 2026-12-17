@@ -117,3 +117,4 @@ input[type=checkbox]{width:24px!important;height:24px!important;vertical-align:m
 .pair{display:flex;width:68px;height:42px;flex:none;border:1px solid rgba(0,0,0,.45)}
 .pair i{flex:1;display:block}
 .pair i+i{border-left:1px solid rgba(0,0,0,.45)}
+.bar-nav{background:#f7f7f7!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}

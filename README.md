@@ -19,6 +19,39 @@ Get the latest version from the **[Releases page](https://github.com/hevansDev/f
 2. Drag **Floss Matcher** into your Applications folder.
 3. The first time, right-click the app and choose **Open**, then **Open** again. This is because the app isn't signed with a paid Apple certificate.
 
+## Know where every thread is
+
+Most stash apps tell you what you own. Floss Matcher also tells you **where it is**, so you stop hunting through boxes.
+
+Tell the app how many bobbin boxes you have and how each one is divided (for example, 6 compartments across and 3 down), and it works out a place for every thread. It keeps each colour family together, puts Anchor, Cosmo and Madeira shades beside their DMC equivalents, and can leave room in every compartment for threads you buy later. You see a picture of each box before you commit, and one tap sets the location of every thread, after asking you to confirm. Made a mistake? **Undo** puts everything back.
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/screenshots/organise-settings.png" alt="Box settings: number of boxes, compartments across and down, bobbins each, spare space and a Suggest a box layout button" width="240"><br><sub>Describe your boxes</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/organise-boxes.png" alt="A picture of a bobbin box, each compartment showing coloured stripes for its threads, with one thread named underneath" width="240"><br><sub>See your box before you fill it</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/stash-locations.png" alt="The stash list grouped by box and compartment, each thread showing its exact place such as Box 1, A1, number 1" width="240"><br><sub>Every thread has a place</sub></td>
+</tr>
+</table>
+
+Once your threads have places, the **Pattern** screen lists what to pull from your boxes in box order, so you can gather a whole project in one walk along the shelf.
+
+## Every screen
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/screenshots/match.png" alt="Match screen: DMC 321 with the closest shades from all four brands, each shown as a pair of swatches with a word such as Near match" width="240"><br><b>Match</b><br><sub>Closest shades across DMC, Anchor, Cosmo and Madeira</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/stash.png" alt="My stash screen with fields to add threads, a box settings menu, search, sorting and a list of threads with skein counts" width="240"><br><b>My stash</b><br><sub>Skein counts, search, sorting, CSV import and export</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/pattern.png" alt="Pattern screen: 5 exact, 2 close and 3 no close match, a pull list in box order and flagged threads with the nearest thread you own" width="240"><br><b>Pattern</b><br><sub>What you have, what will do, and what to buy</sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="docs/screenshots/compare.png" alt="Compare screen: several colours ranked from closest to furthest against DMC 321" width="240"><br><b>Compare</b><br><sub>Rank several colours against one target</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/sources.png" alt="Sources screen crediting the colour data and tools used" width="240"><br><b>Sources</b><br><sub>Where every colour comes from</sub></td>
+<td></td>
+</tr>
+</table>
+
+<sub>Screenshots use a made-up demo stash, not anyone's real collection.</sub>
+
 ## What it does
 
 - **Match:** pick a DMC, Anchor, Cosmo or Madeira thread, or type a hex colour, and see the closest shades from all four brands, nearest first. Two swatches sit side by side, your target on the left and the match on the right, with a plain word such as "Near match" or "Different".
