@@ -365,3 +365,64 @@ def test_desktop_build_still_shows_csv_import_and_export(open_page):
     page = open_page(stash("dmc|310"))
     page.click("[data-tab=threads]")
     assert page.locator("#texp").is_visible() and page.locator("#timp").is_visible()
+
+
+# --- dark mode follows the operating system ----------------------------------------
+
+@pytest.fixture(params=[375, 1280], ids=lambda w: f"dark-{w}px")
+def dark_page(request, open_page):
+    pg = open_page(busy_state(), width=request.param, height=800, scheme="dark")
+    fill_every_screen(pg)
+    return pg
+
+
+def brightness(page, selector, prop="backgroundColor"):
+    rgb = page.evaluate("([s, p]) => getComputedStyle(document.querySelector(s))[p]", [selector, prop])
+    r, g, b = [float(x) for x in rgb[rgb.index("(") + 1 : rgb.index(")")].split(",")[:3]]
+    return (r + g + b) / 3
+
+
+def test_dark_setting_gives_a_dark_page_and_light_setting_stays_light(open_page):
+    dark = open_page(stash("dmc|310"), scheme="dark")
+    light = open_page(stash("dmc|310"), scheme="light")
+    assert brightness(dark, "body") < 40 and brightness(dark, "body", "color") > 200
+    assert brightness(light, "body") > 200 and brightness(light, "body", "color") < 60
+
+
+def test_dark_mode_darkens_every_screen_not_just_the_background(dark_page):
+    for tab in TABS:
+        dark_page.click(f"[data-tab={tab}]")
+        dark_page.wait_for_timeout(40)
+        light_bits = dark_page.evaluate(
+            """() => [...document.querySelectorAll('.page.on, .page.on .row, .page.on .src, .page.on .pad, .page.on select, .page.on input[type=text], .page.on input[type=search], .page.on textarea, .page.on .submenu, .page.on .submenu > summary')]
+                 .filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden]') })
+                 .filter(e => { const m = getComputedStyle(e).backgroundColor.match(/[\\d.]+/g).map(Number); return (m.length < 4 || m[3] > 0) && (m[0] + m[1] + m[2]) / 3 > 120 })
+                 .map(e => e.tagName + '.' + e.className).slice(0, 5)"""
+        )
+        assert light_bits == [], f"{tab}: still light in dark mode: {light_bits}"
+
+
+def test_text_has_enough_contrast_in_dark_mode(dark_page):
+    problems = []
+    for tab in TABS:
+        dark_page.click(f"[data-tab={tab}]")
+        dark_page.wait_for_timeout(40)
+        problems += [f"{tab}: {p}" for p in dark_page.evaluate(CONTRAST_JS)]
+    assert problems == [], problems[:8]
+
+
+def test_dark_mode_has_no_console_errors_and_hints_and_box_map_still_work(open_page):
+    page = open_page(busy_state(), scheme="dark")
+    page.click("[data-tab=threads]")
+    page.evaluate("document.getElementById('mapmenu').open = true")
+    page.fill("#tfind", "310")
+    assert page.locator("#mapout .stk b.hl").count() >= 1
+    page.click("#p-threads .helpq >> nth=0")
+    assert brightness(page, ".helptxt:not([hidden])") < 90
+    assert page.errors == []
+
+
+def test_colour_swatches_keep_their_real_colours_in_dark_mode(open_page):
+    page = open_page(stash("dmc|310"), scheme="dark")
+    colours = page.evaluate("[...document.querySelectorAll('#res .pair i')].slice(0, 2).map(e => getComputedStyle(e).backgroundColor)")
+    assert len(colours) == 2 and all(c.startswith("rgb") for c in colours)

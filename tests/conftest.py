@@ -57,10 +57,10 @@ def open_page(browser, tmp_path):
     """
     pages = []
 
-    def _open(state=None, width=390, height=844):
+    def _open(state=None, width=390, height=844, scheme="light"):
         path = tmp_path / f"page{len(pages)}.html"
         path.write_text(build_page(normalise(state) if state is not None else None), encoding="utf-8")
-        pg = browser.new_page(viewport={"width": width, "height": height})
+        pg = browser.new_page(viewport={"width": width, "height": height}, color_scheme=scheme)
         pg.errors = []
         pg.on("console", lambda m: pg.errors.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: pg.errors.append(str(e)))

@@ -1,4 +1,5 @@
 /* Overrides on top of Ratchet 2.0.2 (+ iOS theme): square everything. */
+html{color-scheme:light dark}
 *{border-radius:0!important;-webkit-tap-highlight-color:transparent}
 body{-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
@@ -156,3 +157,59 @@ input[type=color]{width:44px;min-width:44px;height:44px;flex:none;margin:0;paddi
 .bxc .stk b.dim{opacity:.22}
 .bxc .stk b.hl{position:relative;z-index:1;box-shadow:0 0 0 1px #fff,0 0 0 3px #000}
 .bxc.hit{border:2px solid #0a58ca;padding:1px;box-shadow:0 0 0 2px rgba(10,88,202,.25)}
+
+/* ---- Dark mode: follows the operating system's light or dark setting ---- */
+@media (prefers-color-scheme:dark){
+ html{color-scheme:dark}
+ html,body,.content,.page{background:#000!important;color:#f2f2f7}
+ /* surfaces */
+ .tgt,.row,.src,.submenu,.boxd,.bx,select,textarea,input[type=text],input[type=search],input[type=number],[style*="background:#fff"]{background:#1c1c1e!important}
+ .pad,.sel,[style*="background:#efeff4"]{background:#000!important}
+ .bar-nav,.bar-tab{background:#1c1c1e!important;border-color:#38383a!important}
+ .bar-nav .title{color:#f2f2f7}
+ .submenu>summary,.boxd>summary{background:#2c2c2e;color:#f2f2f7}
+ .tgt,.row,.src,.submenu,.submenu[open]>summary,.boxd{border-color:#38383a!important}
+ .row{border-bottom-color:#38383a}
+ [style*="#c8c7cc"]{border-color:#38383a!important}
+ /* text */
+ .tgt small,.row .t small,.row .rank,.src small,.note,.qty,.hd,.submenu .chev,.boxd .chev,.row .r,[style*="color:#6d6d72"],[style*="color:#595959"]{color:#a1a1a6!important}
+ .tgt b,.row .t b,.src b,.row .t .qty b,.bxc i,.bxcap,.helptxt,[style*="color:#111"],[style*="color:#000"]{color:#f2f2f7!important}
+ .err,.src em,[style*="color:#b3261e"],[style*="color:#ff3b30"]{color:#ff7b72!important}
+ .bar-tab .tab-item{color:#a1a1a6}
+ .bar-tab .tab-item.active{color:#6aa8ff;box-shadow:inset 0 3px 0 #6aa8ff}
+ /* links, accents and controls */
+ .src a,.locn,.mini,.btn-outlined,.segmented-control,.segmented-control .control-item,[style*="color:#0a58ca"]{color:#6aa8ff!important;border-color:#6aa8ff!important}
+ .btn-outlined,.segmented-control{background:transparent!important}
+ .btn-primary.btn-outlined{background:transparent!important;color:#6aa8ff!important}
+ .btn-negative.btn-outlined{background:transparent!important;color:#ff7b72!important;border-color:#ff7b72!important}
+ .mini{background:#1c1c1e}
+ .mini:active{background:#6aa8ff!important;color:#000!important}
+ .segmented-control .control-item.active,.control-item.active{background:#0a58ca!important;color:#fff!important;border-color:#6aa8ff!important}
+ :focus-visible,.src a:focus-visible{outline-color:#6aa8ff}
+ input[type=text],input[type=search],input[type=number],textarea,select{color:#f2f2f7!important;border-color:#48484a!important}
+ ::placeholder{color:#a1a1a6!important;opacity:1}
+ input[type=color]{background:#1c1c1e!important;border-color:#6aa8ff!important}
+ .bar-d{background:#3a3a3c}
+ /* swatches and the box pictures */
+ .sw,.sw.pair,.pair{border-color:rgba(255,255,255,.45)}
+ .pair i+i{border-left-color:rgba(255,255,255,.45)}
+ .bxc{background:#1c1c1e;border-color:#8e8e93}
+ .bxc.e{background:#2c2c2e}
+ .bxc .stk b{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+ .bxc .stk b.x{background:#1c1c1e;box-shadow:inset 0 0 0 1px #48484a}
+ .bxc.e .stk b.x{background:#2c2c2e}
+ .bxc .stk b[data-tip]:hover{box-shadow:inset 0 0 0 2px #fff}
+ .bxc .stk b.hl{box-shadow:0 0 0 1px #000,0 0 0 3px #fff}
+ .bxc.hit{border-color:#6aa8ff;box-shadow:0 0 0 2px rgba(106,168,255,.35)}
+ /* hints */
+ .helptxt{background:#2c2c2e!important;border-color:#6aa8ff;box-shadow:0 0 0 1px #000}
+ .helpq span{background:#1c1c1e;border-color:#6aa8ff;color:#6aa8ff}
+ .helpq[aria-expanded=true] span{background:#6aa8ff;color:#000}
+ .helpclose{background:#6aa8ff;color:#000}
+}
+@media (prefers-color-scheme:dark) and (min-width:900px){
+ .bar-tab{border-right-color:#38383a!important}
+ .bar-tab .tab-item{border-bottom-color:#38383a}
+ .bar-tab .tab-item.active{background:#000;box-shadow:inset 4px 0 0 #6aa8ff}
+ .row{border-bottom-color:#38383a}
+}
