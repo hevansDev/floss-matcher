@@ -105,8 +105,9 @@
 
 <div class="page" id="p-sources" role="tabpanel">
  <div class="hd">About</div>
- <div class="src"><b>Floss Matcher</b><small>Find the closest thread to any colour, keep track of your stash and see where everything lives in your boxes. Free software, made by Hugh Evans.</small>
-  <a class="btn btn-outlined btn-block" href="https://github.com/hevansDev/floss-matcher" rel="noopener" style="margin:10px 0 0;text-decoration:underline">View the project on GitHub</a></div>
+ <div class="src"><b>Floss Matcher</b><small style="word-break:normal;overflow-wrap:break-word">Find the closest thread to any colour, keep track of your stash and see where everything lives in your boxes. Free software, made by Hugh Evans.</small>
+  <div class="mrow" style="margin-top:10px"><a class="btn btn-outlined" href="https://github.com/hevansDev/floss-matcher" rel="noopener" style="text-decoration:underline">View on GitHub</a><a class="btn btn-outlined" id="kofi" href="https://ko-fi.com/hughevans" rel="noopener" style="text-decoration:underline">Support on Ko-fi</a></div>
+  <small style="margin-top:8px;word-break:normal;overflow-wrap:break-word">Free, with no adverts. A tip on Ko-fi is entirely optional and unlocks nothing.</small></div>
  <div class="hd">Licence</div>
  <div class="src"><b>Floss Matcher</b>
   Free software under the GNU General Public License, version 3 (GPL-3.0). Copyright 2026 Hugh Evans. You may use, share and change it, and anyone you pass it to gets the same rights. It comes with no warranty.
@@ -154,8 +155,6 @@
   Sharma, Wu and Dalal, “The CIEDE2000 Color-Difference Formula”, Color Research and Application 30(1), 2005. Colours are converted from sRGB to CIE Lab using D65.
   <small>Lower ΔE is closer. Under about 3 is hard to tell apart side by side.</small></div>
  <div class="hd">Display</div>
- <div class="hd" id="supporthd" hidden>Support this app</div>
- <div class="src" id="supportbox" hidden><p style="margin:0 0 8px">Floss Matcher is free, with no adverts. If it saves you time, you can leave a small tip. It is entirely optional and unlocks nothing.</p><div id="supportlinks"></div></div>
  <div class="src"><label style="display:flex;gap:10px;align-items:center;margin:0;font-size:16px;color:#111"><input type="checkbox" id="showde" style="margin:0"> Show ΔE numbers next to each match</label></div>
  <div class="hd">Interface</div>
  <div class="src"><b>Ratchet 2.0.2 and iOS theme</b>
@@ -621,8 +620,4 @@ syncBrand();setSrc(find('dmc','304'));renderThreads();renderPats();
 })();
 
 // Donation links. Fill in a URL to show the "Support this app" section; leave blank to hide it.
-const SUPPORT=[{name:"Support on Ko-fi",url:"https://ko-fi.com/hughevans"}];
-(function(){const l=SUPPORT.filter(s=>/^https:\/\//.test(s.url));if(!l.length)return;
-document.getElementById('supporthd').hidden=false;document.getElementById('supportbox').hidden=false;
-document.getElementById('supportlinks').innerHTML=l.map(s=>`<a class="mini" style="display:inline-block;margin:0 8px 8px 0;padding:10px 14px;text-decoration:none" href="${s.url}" rel="noopener">${s.name}</a>`).join('');})();
 </script></body></html>

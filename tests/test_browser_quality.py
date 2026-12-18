@@ -450,7 +450,7 @@ def test_tabs_are_called_search_my_stash_patterns_compare_and_about(open_page):
 def test_about_links_to_the_project_on_github(open_page):
     page = open_page(stash("dmc|310"))
     page.click("[data-tab=sources]")
-    link = page.get_by_role("link", name="View the project on GitHub")
+    link = page.get_by_role("link", name="View on GitHub")
     assert link.get_attribute("href") == "https://github.com/hevansDev/floss-matcher"
     assert link.is_visible()
 

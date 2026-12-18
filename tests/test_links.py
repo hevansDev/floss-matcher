@@ -49,15 +49,24 @@ def test_no_source_is_left_as_plain_text():
 def test_links_are_safe_and_every_one_goes_through_the_browser_rule():
     for tag in re.findall(r"<a [^>]*href=[^>]*>", UI):
         if "${" in tag:
-            continue  # the donation link is built from the SUPPORT list, which is tested separately
+            continue  # links built at run time are covered by their own tests
         assert 'rel="noopener"' in tag, tag
         assert "javascript:" not in tag and "target=" not in tag, tag
         href = re.search(r'href="([^"]+)"', tag).group(1)
         assert opens_in_browser(href), href
 
 
-def test_the_donation_link_is_the_one_the_author_gave():
-    assert 'url:"https://ko-fi.com/hughevans"' in UI
+def test_the_kofi_and_repo_links_sit_together_at_the_top_of_about(open_page):
+    page = open_page()
+    page.click("[data-tab=sources]")
+    first = page.evaluate("[...document.querySelectorAll('#p-sources .src')][0].querySelectorAll('a').length")
+    assert first == 2
+    hrefs = page.evaluate("[...document.querySelector('#p-sources .src').querySelectorAll('a')].map(a => a.href)")
+    assert hrefs == ["https://github.com/hevansDev/floss-matcher", "https://ko-fi.com/hughevans"]
+    assert page.evaluate("document.getElementById('supportbox')") is None
+    for sel in ("#kofi",):
+        box = page.locator(sel).bounding_box()
+        assert box["height"] >= 44 and box["y"] < 400  # near the top, easy to tap
 
 
 def test_links_stand_out_from_the_text_around_them(open_page):
