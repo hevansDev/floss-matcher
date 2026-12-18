@@ -66,6 +66,8 @@
   <option value="num">Number: low to high</option><option value="num-desc">Number: high to low</option>
   <option value="colour">Colour: rainbow order</option><option value="light">Lightness: dark to light</option><option value="light-desc">Lightness: light to dark</option>
   <option value="brand">Brand, then number</option><option value="loc">Location: box, then compartment</option><option value="qty">Skeins: most first</option><option value="name">Name: A to Z</option></select></div></div>
+ <details id="mapmenu" class="submenu"><summary><span>Box map <small id="mapsum" style="font-weight:600;color:#0a58ca;margin-left:6px"></small></span> <span class="chev">›</span></summary>
+ <div class="pad" style="background:#fff;padding-bottom:10px"><div class="note" style="padding:0 0 6px">Your boxes as they are now. Search above to light up where a thread lives.</div><div id="mapout"></div></div></details>
  <div id="tres"></div>
 </div>
 
@@ -201,7 +203,7 @@ const brandsOf=(ts)=>ts.map(t=>bn(t.b).toLowerCase()).join(', ');
 const st={brand:'dmc',hex:'#a10c39',src:null,cands:[],coll:[],dates:{},sort:'date-new',patterns:[],qty:{},pconf:false,pundo:null,loc:{},types:[{n:1,cols:6,rows:3,per:6}],boxes:[{cols:6,rows:3,per:6}],spare:0,editLoc:null,editVals:null,locErr:'',locUndo:null,boxFilter:'all'};
 const key=t=>t.b+'|'+t.c;
 window.__collJSON='[]';
-function saveColl(){window.__collJSON=JSON.stringify({v:2,sort:st.sort,items:st.coll.map(k=>({k,t:st.dates[k]??null,q:st.qty[k]??1,l:st.loc[k]??null})),patterns:st.patterns,cols:st.boxes[0].cols,rows:st.boxes[0].rows,per:st.boxes[0].per,spare:st.spare,nbox:st.boxes.length,boxes:st.boxes,showde:!!st.showDE})}
+function saveColl(){window.__collJSON=JSON.stringify({v:2,sort:st.sort,items:st.coll.map(k=>({k,t:st.dates[k]??null,q:st.qty[k]??1,l:st.loc[k]??null})),patterns:st.patterns,cols:st.boxes[0].cols,rows:st.boxes[0].rows,per:st.boxes[0].per,spare:st.spare,nbox:st.boxes.length,boxes:st.boxes,showde:!!st.showDE});if(typeof renderMap==='function')renderMap()}
 const have=k=>st.coll.includes(k)&&(st.qty[k]??1)>0;
 const sk=k=>{const q=st.qty[k]??1;return q+' skein'+(q===1?'':'s')};
 const find=(b,c)=>{c=String(c).trim().toLowerCase().replace(/^0+(?=\d)/,'');return T.find(t=>t.b===b&&t.c.toLowerCase().replace(/^0+(?=\d)/,'')===c)};
@@ -315,6 +317,24 @@ function locClick(e){const g=a=>e.target.closest(a);
   const o=slotOwner(L.b,L.s,st.editLoc);if(o){const[ob,oc]=o.split('|');st.locErr='That spot already holds '+bn(ob)+' '+oc+'.';renderThreads();return true}
   st.loc[st.editLoc]=L;st.editLoc=null;st.editVals=null;st.locErr='';saveColl();renderThreads();renderMatch();return true}
  return false}
+function mapMatch(k,tq){if(!tq)return false;const[b,c]=k.split('|'),f=find(b,c);return[b,c,b+' '+c,f?f.n:'',f?nameOf(f):'',st.loc[k]?locText(k):''].join(' ').toLowerCase().includes(tq)}
+function renderMap(){const det=$('mapmenu');if(!det)return;const tq=($('tfind').value||'').trim().toLowerCase();
+ const placed=st.coll.filter(k=>st.loc[k]),hits=tq?placed.filter(k=>mapMatch(k,tq)):[],unplaced=tq?st.coll.filter(k=>!st.loc[k]&&mapMatch(k,tq)):[];
+ $('mapsum').textContent=tq?(hits.length?hits.length+' found':'none placed'):'';
+ if(!det.open)return;const out=$('mapout');
+ if(!placed.length){out.innerHTML='<div class="note" style="padding:8px 0">No locations yet. Give a thread a location, or use “Suggest a box layout” above and apply it, and your boxes will appear here.</div>';return}
+ const occ={};placed.forEach(k=>{occ[st.loc[k].b+'|'+st.loc[k].s]=k});
+ const nBox=Math.max(st.boxes.length,...placed.map(k=>st.loc[k].b));let html='';
+ if(tq){html+='<div class="src" style="padding:6px 0">'+(hits.length?'<b>'+hits.length+' placed match'+(hits.length===1?'':'es')+'</b>'+hits.slice(0,12).map(k=>{const[b,c]=k.split('|'),f=find(b,c);return'<small>'+esc(bn(b)+' '+c+(f&&nameOf(f)?' · '+nameOf(f):'')+' · '+locText(k))+'</small>'}).join('')+(hits.length>12?'<small>…and '+(hits.length-12)+' more</small>':''):'<b>None of the threads matching “'+esc(tq)+'” has a location</b>')+(unplaced.length?'<small>'+unplaced.length+' matching thread'+(unplaced.length===1?' has':'s have')+' no location yet.</small>':'')+'</div>'}
+ for(let b=1;b<=nBox;b++){const g=boxOf(b),cpb=g.cols*g.rows,n=placed.filter(k=>st.loc[k].b===b).length,per=g.per;
+  const cells=Array.from({length:cpb},(_,ci)=>{let any=false,hitC=false;
+   const segs=Array.from({length:per},(_,p)=>{const k=occ[b+'|'+(ci*per+p+1)];if(!k)return'<b class="x"></b>';any=true;
+    const[bb,cc]=k.split('|'),f=find(bb,cc),h=mapMatch(k,tq);if(h)hitC=true;
+    const tip=compLabel(ci,b)+' · #'+(p+1)+' · '+bn(bb)+' '+cc+(f&&nameOf(f)?' · '+nameOf(f):'');
+    return`<b style="background:${f?f.h:'#dddddd'}" class="${tq?(h?'hl':'dim'):''}" data-tip="${esc(tip)}" title="${esc(tip)}"></b>`}).join('');
+   return`<div class="bxc${any?'':' e'}${hitC?' hit':''}"><i>${compLabel(ci,b)}</i><span class="stk" style="--h:${Math.max(2,Math.min(8,Math.floor(40/per)))}px">${segs}</span></div>`}).join('');
+  html+=`<div class="hd" style="padding-left:0">Box ${b} · ${g.cols} × ${g.rows} · ${n} thread${n===1?'':'s'}</div><div class="bx"><div role="img" aria-label="Box ${b}, ${g.cols} compartments across and ${g.rows} down, ${n} thread${n===1?'':'s'} filed."><div class="bxg" style="grid-template-columns:repeat(${g.cols},minmax(0,1fr))">${cells}</div></div><div class="bxcap" role="status" aria-live="polite">Hover over or tap a colour to see which thread it is.</div></div>`}
+ out.innerHTML=html}
 function planOrder(mode){
  const o=st.coll.map(k=>{const[b,c]=k.split('|'),f=find(b,c);return f?{k,i:0,b:f.b,c:f.c,h:f.h,hs:hsl(f.h),refs:f.refs,fam:family(f.h)}:null}).filter(Boolean);
  const nk=x=>x.b==='dmc'?x.c:((x.refs&&x.refs[0])||x.c);
@@ -419,7 +439,7 @@ window.__importCSV=text=>{try{
  }catch(e){csvMsg('Import failed: '+e.message,true)}};
 $('timp').onclick=()=>{window.__importReq=Date.now();csvMsg('Choose a CSV file…',false)};
 $('showde').onchange=()=>{st.showDE=$('showde').checked;saveColl();renderMatch();renderCompare();if($('ptxt').value.trim())runPattern()};
-$('tfind').oninput=()=>renderThreads();
+$('tfind').oninput=()=>{renderThreads();renderMap()};$('mapmenu').addEventListener('toggle',renderMap);$('mapout').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('[data-tip]');if(!s)return;const cap=s.closest('.bx').querySelector('.bxcap');if(cap)cap.textContent=s.dataset.tip});$('mapout').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('[data-tip]');if(!s)return;const cap=s.closest('.bx').querySelector('.bxcap');if(cap)cap.textContent=s.dataset.tip});
 $('tbox').onchange=()=>{st.boxFilter=$('tbox').value;renderThreads()};
 $('tsort').onchange=()=>{st.sort=$('tsort').value;saveColl();renderThreads()};
 function addThreads(text){const parts=text.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),bad=[];

@@ -333,3 +333,103 @@ def test_a_box_beyond_the_ones_you_own_reuses_the_last_shape(open_page):
     page = open_page(mixed_state(["dmc|310"]))
     assert page.evaluate("boxOf(7)") == MIXED[1]
     assert page.evaluate("capacity(7)") == 2 * 2 * 3
+
+
+# --- the box map of the current stash -----------------------------------------------
+
+def placed_state():
+    keys = ["dmc|310", "dmc|321", "dmc|666", "dmc|3865", "dmc|797", "dmc|typo-missing"]
+    st = mixed_state(keys)
+    st["items"][0]["l"] = {"b": 1, "s": 1}      # box 1: A1 #1
+    st["items"][1]["l"] = {"b": 1, "s": 2}      # box 1: A1 #2
+    st["items"][2]["l"] = {"b": 1, "s": 5}      # box 1: A2 #1
+    st["items"][3]["l"] = {"b": 2, "s": 4}      # box 2 (3 per compartment): A2 #1
+    st["items"][4]["l"] = None                  # owned but not filed anywhere
+    return st
+
+
+def open_map(page):
+    page.click("[data-tab=threads]")
+    page.evaluate("document.getElementById('mapmenu').open = true")
+    page.wait_for_timeout(50)
+
+
+def test_map_shows_every_filed_thread_where_it_lives(open_page):
+    page = open_page(placed_state())
+    open_map(page)
+    tips = page.eval_on_selector_all("#mapout .stk b[data-tip]", "els => els.map(e => e.dataset.tip)")
+    assert len(tips) == 4
+    assert any("A1 · #1 · DMC 310" in t for t in tips)
+    assert any("A2 · #1 · DMC 3865" in t for t in tips)
+    # box 1 is 3x2 with 4 per compartment, box 2 is 2x2 with 3 per compartment
+    assert page.locator("#mapout .bx").count() == 2
+    assert page.locator("#mapout .bx").nth(0).locator(".bxc").count() == 6
+    assert page.locator("#mapout .bx").nth(1).locator(".bxc").count() == 4
+
+
+def test_map_is_closed_until_asked_and_costs_nothing_meanwhile(open_page):
+    page = open_page(placed_state())
+    page.click("[data-tab=threads]")
+    assert page.evaluate("document.getElementById('mapmenu').open") is False
+    assert page.locator("#mapout .bx").count() == 0
+
+
+def test_searching_lights_up_the_matching_thread_and_softens_the_rest(open_page):
+    page = open_page(placed_state())
+    open_map(page)
+    page.fill("#tfind", "310")
+    assert page.locator("#mapout .stk b.hl").count() == 1
+    assert page.locator("#mapout .stk b.dim").count() == 3
+    assert page.locator("#mapout .bxc.hit").count() == 1
+    assert "DMC 310" in page.inner_text("#mapout .src") and "Box 1 · A1 · #1" in page.inner_text("#mapout .src")
+    assert "1 found" in page.inner_text("#mapsum")
+    page.fill("#tfind", "")
+    assert page.locator("#mapout .stk b.hl").count() == 0 and page.locator("#mapout .stk b.dim").count() == 0
+    assert page.inner_text("#mapsum").strip() == ""
+
+
+def test_search_by_location_lights_up_everything_in_that_place(open_page):
+    page = open_page(placed_state())
+    open_map(page)
+    page.fill("#tfind", "box 1 · a1")
+    assert page.locator("#mapout .stk b.hl").count() == 2
+
+
+def test_search_for_an_unfiled_thread_says_so_instead_of_lighting_anything(open_page):
+    page = open_page(placed_state())
+    open_map(page)
+    page.fill("#tfind", "797")
+    assert page.locator("#mapout .stk b.hl").count() == 0
+    text = page.inner_text("#mapout .src")
+    assert "None of the threads matching" in text and "no location yet" in text
+    assert "none placed" in page.inner_text("#mapsum")
+
+
+def test_map_redraws_when_a_location_changes(open_page):
+    page = open_page(placed_state())
+    open_map(page)
+    page.evaluate("st.loc['dmc|797'] = {b: 2, s: 9}; saveColl()")
+    assert page.locator("#mapout .stk b[data-tip]").count() == 5
+    page.evaluate("delete st.loc['dmc|310']; saveColl()")
+    assert page.locator("#mapout .stk b[data-tip]").count() == 4
+
+
+def test_map_with_no_locations_explains_how_to_get_one(open_page):
+    page = open_page(stash("dmc|310"))
+    open_map(page)
+    assert "No locations yet" in page.inner_text("#mapout")
+
+
+def test_tapping_a_colour_on_the_map_names_the_thread(open_page):
+    page = open_page(placed_state())
+    open_map(page)
+    page.locator("#mapout .stk b[data-tip]").first.click(force=True)
+    assert "DMC" in page.inner_text("#mapout .bxcap")
+
+
+def test_map_has_no_errors_and_does_not_scroll_sideways_on_a_small_phone(open_page):
+    page = open_page(placed_state(), width=320, height=640)
+    open_map(page)
+    page.fill("#tfind", "dmc")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    assert page.errors == []

@@ -151,3 +151,8 @@ input[type=color]{width:44px;min-width:44px;height:44px;flex:none;margin:0;paddi
  .row{border-bottom:1px solid #e3e3e6}
 }
 @media (min-width:1500px){.page.on{padding:0 40px}}
+
+/* box map: highlight the threads a search found, soften the rest */
+.bxc .stk b.dim{opacity:.22}
+.bxc .stk b.hl{position:relative;z-index:1;box-shadow:0 0 0 1px #fff,0 0 0 3px #000}
+.bxc.hit{border:2px solid #0a58ca;padding:1px;box-shadow:0 0 0 2px rgba(10,88,202,.25)}
