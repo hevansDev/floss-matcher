@@ -212,6 +212,7 @@ def test_removing_a_patterns_threads_takes_only_those_and_undo_brings_them_back(
     page = open_page(state)
     before = saved(page)["items"]
     run_pattern(page, "dmc 310, dmc 321, dmc 666")
+    page.evaluate("document.getElementById('takedet').open = true")
     page.click("[data-prm=ask]")
     assert "Take 2 threads (4 skeins) out of My stash" in page.inner_text("#pres")
     assert saved(page)["items"] == before, "nothing is removed until you confirm"
@@ -433,3 +434,91 @@ def test_map_has_no_errors_and_does_not_scroll_sideways_on_a_small_phone(open_pa
     page.fill("#tfind", "dmc")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
     assert page.errors == []
+
+
+# --- taking threads out: a tick box per thread ------------------------------
+
+def _open_takeout(page):
+    page.evaluate("document.getElementById('takedet').open = true")
+
+
+def test_takeout_list_is_collapsed_and_only_exact_matches_start_ticked(open_page):
+    # 310 is owned exactly; 3799 is not owned but 3685 (a close shade) is.
+    page = open_page(stash("dmc|310", "dmc|3685"))
+    run_pattern(page, "dmc 310, dmc 3685, dmc 3799")
+    assert page.evaluate("document.getElementById('takedet').open") is False
+    _open_takeout(page)
+    boxes = page.evaluate("[...document.querySelectorAll('[data-take]')].map(b => [b.dataset.take, b.checked])")
+    ticked = {k for k, on in boxes if on}
+    assert ticked == {"dmc|310", "dmc|3685"}  # both are exact: the pattern's own threads
+    assert page.inner_text("#takesum").startswith(f"{len(ticked)} of {len(boxes)} ticked")
+
+
+def test_a_substitute_is_listed_but_starts_unticked_and_can_be_taken_out(open_page):
+    # DMC 02 is not owned, but DMC 415 (about 3 ΔE away) is, so it is offered as a substitute.
+    page = open_page(stash("dmc|415", "dmc|310"))
+    out = run_pattern(page, "dmc 02, dmc 310")
+    assert "close" in out.lower() or "same colour" in out.lower()
+    _open_takeout(page)
+    boxes = dict(page.evaluate("[...document.querySelectorAll('[data-take]')].map(b => [b.dataset.take, b.checked])"))
+    assert boxes == {"dmc|310": True, "dmc|415": False}
+    assert "Close to" in page.inner_text("[data-take='dmc|415'] >> xpath=ancestor::label") or "Same colour" in page.inner_text("[data-take='dmc|415'] >> xpath=ancestor::label")
+    page.check("[data-take='dmc|415']")
+    page.click("[data-prm=ask]")
+    page.click("[data-prm=yes]")
+    assert saved(page)["items"] == []
+
+
+def test_ticking_unticking_and_the_button_follow_the_selection(open_page):
+    page = open_page(stash("dmc|310", "dmc|444", qty={"dmc|444": 3}))
+    run_pattern(page, "dmc 310, dmc 444")
+    _open_takeout(page)
+    page.uncheck("[data-take='dmc|310']")
+    assert page.inner_text("#takesum").startswith("1 of 2 ticked")
+    page.click("[data-prm=ask]")
+    text = page.inner_text("#pres")
+    assert "Take 1 thread (3 skeins) out of My stash" in text
+    page.click("[data-prm=yes]")
+    assert [i["k"] for i in saved(page)["items"]] == ["dmc|310"]
+    page.click("[data-pundo]")
+    assert sorted(i["k"] for i in saved(page)["items"]) == ["dmc|310", "dmc|444"]
+    assert {i["k"]: i["q"] for i in saved(page)["items"]}["dmc|444"] == 3
+
+
+def test_unticking_everything_disables_the_button_and_untick_all_works(open_page):
+    page = open_page(stash("dmc|310", "dmc|444"))
+    run_pattern(page, "dmc 310, dmc 444")
+    _open_takeout(page)
+    page.click("[data-take-none]")
+    assert page.is_disabled("#takeask")
+    assert "Tick the threads to take out" in page.inner_text("#takeask")
+    page.click("[data-take-all]")
+    assert not page.is_disabled("#takeask")
+    assert page.inner_text("#takesum").startswith("2 of 2 ticked")
+
+
+def test_the_selection_survives_the_list_being_redrawn_and_the_list_stays_open(open_page):
+    page = open_page(stash("dmc|310", "dmc|444"))
+    run_pattern(page, "dmc 310, dmc 444")
+    _open_takeout(page)
+    page.uncheck("[data-take='dmc|444']")
+    page.click("#pgo")  # re-run the same pattern
+    page.wait_for_timeout(120)
+    assert page.evaluate("document.getElementById('takedet').open") is True
+    assert page.evaluate("document.querySelector(\"[data-take='dmc|444']\").checked") is False
+    assert page.evaluate("document.querySelector(\"[data-take='dmc|310']\").checked") is True
+
+
+def test_a_thread_not_ticked_is_never_taken_out_and_the_list_has_labelled_boxes(open_page):
+    page = open_page(stash("dmc|310", "dmc|444"))
+    run_pattern(page, "dmc 310, dmc 444")
+    _open_takeout(page)
+    page.uncheck("[data-take='dmc|310']")
+    page.uncheck("[data-take='dmc|444']")
+    page.click("[data-take-all]")
+    page.uncheck("[data-take='dmc|310']")
+    page.click("[data-prm=ask]")
+    page.click("[data-prm=yes]")
+    assert [i["k"] for i in saved(page)["items"]] == ["dmc|310"]
+    # every tick box sits inside a label, so it has a name and a big tap area
+    assert page.evaluate("[...document.querySelectorAll('[data-take]')].every(b => b.closest('label') && b.closest('label').innerText.trim().length > 0)")

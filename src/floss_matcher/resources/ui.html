@@ -505,12 +505,22 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
   <div class="r"><span class="tag ${c}">${l}</span></div>
   <button class="mini" data-pown="${esc(key(x.p))}" aria-label="Toggle ${esc(lbl(x.p))} in my stash" aria-pressed="${st.coll.includes(key(x.p))}">${st.coll.includes(key(x.p))?'★':'☆'}</button></div>`};
  const sec=(t,s)=>by(s).length?`<div class="hd">${t} (${by(s).length})</div>`+by(s).map(row).join(''):'';
- const mine=found.filter(p=>st.coll.includes(key(p))),mineSk=mine.reduce((a,p)=>a+(st.qty[key(p)]??1),0);
- const actions=!mine.length?'':st.pconf
-  ?`<div class="src" style="border-left:4px solid #ff3b30"><b>Take ${mine.length} thread${mine.length===1?'':'s'} (${mineSk} skein${mineSk===1?'':'s'}) out of My stash?</b>
-   <small>${esc(mine.map(lbl).join(', '))}</small><small>Only the pattern’s own threads are taken out, not any substitutes. You can undo straight afterwards.</small>
-   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-negative btn-block" data-prm="yes" style="margin:0">Take them out</button><button class="btn btn-outlined btn-block" data-prm="no" style="margin:0">Cancel</button></div></div>`
-  :`<div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc"><button class="btn btn-negative btn-outlined btn-block" data-prm="ask" style="margin:0">Take these ${mine.length} thread${mine.length===1?'':'s'} out of my stash…</button></div>`;
+ // Threads of yours that this pattern would use: the exact ones, then substitutes. Only exact ones start ticked.
+ const cands=[];
+ ['have','same','close'].forEach(s=>res.filter(x=>x.s===s).forEach(x=>{const t=s==='have'?x.p:x.best.o,k=key(t);if(!cands.some(c=>c.k===k))cands.push({k,s,t,forP:x.p,d:x.best?x.best.d:0})}));
+ const tfor=$('ptxt').value+'|'+$('pbr').value,prev=st.takeFor===tfor?(st.takeSel||{}):{};st.takeFor=tfor;
+ st.takeSel=Object.fromEntries(cands.map(c=>[c.k,c.k in prev?prev[c.k]:c.s==='have']));st.takeCands=cands;
+ const on=cands.filter(c=>st.takeSel[c.k]),onSk=on.reduce((a,c)=>a+(st.qty[c.k]??1),0);
+ const why=c=>c.s==='have'?'Exact · '+sk(c.k):c.s==='same'?'Same colour as '+lbl(c.forP)+' · '+sk(c.k):'Close to '+lbl(c.forP)+' · '+tag(c.d)[0].toLowerCase()+(st.showDE?' (ΔE '+c.d.toFixed(1)+')':'')+' · '+sk(c.k);
+ const takeRow=c=>`<label class="row take"><input type="checkbox" data-take="${esc(c.k)}"${st.takeSel[c.k]?' checked':''}${st.pconf?' disabled':''}><span class="sw" style="background:${c.t.h}"></span><span class="t"><b>${esc(lbl(c.t))}</b><small>${esc(why(c)+locSuf(c.k))}</small></span></label>`;
+ const askBtn=`<button class="btn btn-negative btn-outlined btn-block" id="takeask" data-prm="ask" style="margin:8px 0 0"${on.length?'':' disabled'}>${on.length?'Take these '+on.length+' thread'+(on.length===1?'':'s')+' out of my stash…':'Tick the threads to take out'}</button>`;
+ const confirmBox=`<div class="src" style="border-left:4px solid #ff3b30;margin-top:8px"><b>Take ${on.length} thread${on.length===1?'':'s'} (${onSk} skein${onSk===1?'':'s'}) out of My stash?</b>
+   <small>${esc(on.map(c=>lbl(c.t)).join(', '))}</small><small>Only the threads you ticked are taken out. You can undo straight afterwards.</small>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-negative btn-block" data-prm="yes" style="margin:0">Take them out</button><button class="btn btn-outlined btn-block" data-prm="no" style="margin:0">Cancel</button></div></div>`;
+ const actions=!cands.length?'':`<details class="submenu" id="takedet"${st.takeOpen?' open':''}><summary><span>Take threads out of my stash <small id="takesum" style="font-weight:600;color:#0a58ca;margin-left:6px">${on.length} of ${cands.length} ticked</small></span> <span class="chev">›</span></summary>
+  <div class="pad" style="background:#fff;padding-bottom:10px"><div class="note" style="padding:0 0 6px">Only exact matches start ticked. Tick a substitute too if you used it up.</div>
+  <div style="display:flex;gap:8px;margin-bottom:6px"><button class="mini wide" data-take-all="1">Tick all</button><button class="mini wide" data-take-none="1">Untick all</button></div>
+  ${cands.map(takeRow).join('')}${st.pconf&&on.length?confirmBox:askBtn}</div></details>`;
  const undoBanner=st.pundo?`<div class="src" style="border-left:4px solid #007aff"><b>Took ${st.pundo.items.length} thread${st.pundo.items.length===1?'':'s'} (${st.pundo.items.reduce((a,x)=>a+x.q,0)} skeins) out of My stash.</b> <button class="mini" data-pundo="1" style="margin-left:6px">Undo</button></div>`:'';
  $('pres').innerHTML=undoBanner+(!found.length&&!bad.length?'<div class="note">Enter the threads from your pattern, then check them against My stash.</div>':
   `<div class="hd">Result · ${found.length} thread${found.length===1?'':'s'}</div>
@@ -530,15 +540,21 @@ $('pclr').onclick=()=>{$('ptxt').value='';$('pname').value='';st.pundo=null;runP
 $('pats').onclick=e=>{const l=e.target.closest('[data-load]'),d=e.target.closest('[data-delp]');
  if(l){const q=st.patterns[+l.dataset.load];$('pname').value=q.name;$('ptxt').value=q.text;$('pbr').value=q.brand||'dmc';st.pundo=null;runPattern();window.scrollTo(0,0)}
  if(d){st.patterns.splice(+d.dataset.delp,1);saveColl();renderPats()}};
-function removePatternThreads(){const {found}=parsePattern($('ptxt').value,$('pbr').value);
- const ks=found.map(key).filter(k=>st.coll.includes(k));if(!ks.length)return;
+function removePatternThreads(){
+ const ks=(st.takeCands||[]).map(c=>c.k).filter(k=>st.takeSel&&st.takeSel[k]&&st.coll.includes(k));if(!ks.length)return;
  st.pundo={items:ks.map(k=>({k,t:st.dates[k]??null,q:st.qty[k]??1,l:st.loc[k]||null,i:st.coll.indexOf(k)}))};
  st.coll=st.coll.filter(k=>!ks.includes(k));ks.forEach(k=>{delete st.dates[k];delete st.qty[k];delete st.loc[k]});
  st.pconf=false;saveColl();renderThreads();runPattern(true)}
 function undoRemove(){if(!st.pundo)return;
  st.pundo.items.slice().sort((a,b)=>a.i-b.i).forEach(x=>{if(st.coll.includes(x.k))return;st.coll.splice(Math.min(x.i,st.coll.length),0,x.k);st.dates[x.k]=x.t;st.qty[x.k]=x.q;if(x.l&&!slotOwner(x.l.b,x.l.s))st.loc[x.k]=x.l});
  st.pundo=null;saveColl();renderThreads();runPattern(true)}
+function refreshTake(){const c=st.takeCands||[],on=c.filter(x=>st.takeSel[x.k]),s=$('takesum'),b=$('takeask');
+ if(s)s.textContent=on.length+' of '+c.length+' ticked';
+ if(b){b.disabled=!on.length;b.textContent=on.length?'Take these '+on.length+' thread'+(on.length===1?'':'s')+' out of my stash…':'Tick the threads to take out'}}
+$('pres').addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-take]');if(!t)return;st.takeSel[t.dataset.take]=t.checked;refreshTake()});
+$('pres').addEventListener('toggle',e=>{if(e.target.id==='takedet')st.takeOpen=e.target.open},true);
 $('pres').onclick=e=>{const sh=e.target.closest('[data-shop]');if(sh){shopList(sh.dataset.shop);return}
+ if(e.target.closest('[data-take-all]')||e.target.closest('[data-take-none]')){const all=!!e.target.closest('[data-take-all]');(st.takeCands||[]).forEach(c=>{st.takeSel[c.k]=all});runPattern(true);return}
  const o=e.target.closest('[data-pown]'),r=e.target.closest('[data-prm]'),u=e.target.closest('[data-pundo]');
  if(u){undoRemove();return}
  if(r){const a=r.dataset.prm;if(a==='ask'){st.pconf=true;runPattern(true)}else if(a==='no'){st.pconf=false;runPattern(true)}else removePatternThreads();return}
