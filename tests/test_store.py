@@ -159,3 +159,18 @@ def test_normalising_mixed_boxes_twice_changes_nothing():
 
 def test_box_list_is_capped_at_99():
     assert len(normalise({"boxes": [{"cols": 2, "rows": 2, "per": 2}] * 150})["boxes"]) == 99
+
+
+# --- the appearance setting ---------------------------------------------------
+
+def test_theme_defaults_to_system_and_keeps_a_valid_choice():
+    assert normalise({"v": 2, "items": []})["theme"] == "system"
+    for ok in ("system", "light", "dark"):
+        assert normalise({"v": 2, "items": [], "theme": ok})["theme"] == ok
+
+
+def test_a_bad_theme_falls_back_to_system_and_never_touches_the_threads():
+    items = [{"k": "dmc|310", "t": 1, "q": 2, "l": None}]
+    out = normalise({"v": 2, "items": items, "theme": "purple"})
+    assert out["theme"] == "system"
+    assert [(i["k"], i["q"]) for i in out["items"]] == [("dmc|310", 2)]

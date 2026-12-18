@@ -59,7 +59,7 @@ Once your threads have places, the **Patterns** screen lists what to pull from y
 - **Boxes:** tell the app how many bobbin boxes you have and how they are divided. It suggests where each thread should go, shows a picture of each box, and can fill in every thread's location after asking you to confirm.
 - **Patterns:** paste in the threads a pattern needs. Each one is marked as one you own, an identical or close substitute from your stash, or one with no close match. You get a list to pull from your boxes and a shopping list for the rest.
 - **Compare:** type several colours at once, such as `#b02040, dmc 321, anchor 19`, and see which is closest to your target.
-- **About:** where every colour comes from, the licence, and a link to the project on GitHub.
+- **About:** links to the project on GitHub and to support it on Ko-fi, the Light, Dark or same-as-your-device setting, an option to show the technical ΔE scores, then where every colour comes from and the licence.
 
 Tap the **?** buttons for short explanations.
 

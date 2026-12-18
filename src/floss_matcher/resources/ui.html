@@ -108,6 +108,9 @@
  <div class="src"><b>Floss Matcher</b><small style="word-break:normal;overflow-wrap:break-word">Find the closest thread to any colour, keep track of your stash and see where everything lives in your boxes. Free software, made by Hugh Evans.</small>
   <div class="mrow" style="margin-top:10px"><a class="btn btn-outlined" href="https://github.com/hevansDev/floss-matcher" rel="noopener" style="text-decoration:underline">View on GitHub</a><a class="btn btn-outlined" id="kofi" href="https://ko-fi.com/hughevans" rel="noopener" style="text-decoration:underline">Support on Ko-fi</a></div>
   <small style="margin-top:8px;word-break:normal;overflow-wrap:break-word">Free, with no adverts. A tip on Ko-fi is entirely optional and unlocks nothing.</small></div>
+ <div class="hd">Display</div>
+ <div class="src"><label for="theme" style="display:block;font-size:16px;color:#111;margin:0 0 6px"><b style="display:inline">Appearance</b></label><select id="theme" style="width:100%;min-height:44px;font-size:16px"><option value="system">Same as my device</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  <label style="display:flex;gap:10px;align-items:center;margin:14px 0 0;font-size:16px;color:#111;min-height:44px"><input type="checkbox" id="showde" style="margin:0"> Show ΔE numbers next to each match</label></div>
  <div class="hd">Licence</div>
  <div class="src"><b>Floss Matcher</b>
   Free software under the GNU General Public License, version 3 (GPL-3.0). Copyright 2026 Hugh Evans. You may use, share and change it, and anyone you pass it to gets the same rights. It comes with no warranty.
@@ -154,8 +157,6 @@
  <div class="src"><b>CIEDE2000 colour difference (ΔE)</b>
   Sharma, Wu and Dalal, “The CIEDE2000 Color-Difference Formula”, Color Research and Application 30(1), 2005. Colours are converted from sRGB to CIE Lab using D65.
   <small>Lower ΔE is closer. Under about 3 is hard to tell apart side by side.</small></div>
- <div class="hd">Display</div>
- <div class="src"><label style="display:flex;gap:10px;align-items:center;margin:0;font-size:16px;color:#111"><input type="checkbox" id="showde" style="margin:0"> Show ΔE numbers next to each match</label></div>
  <div class="hd">Interface</div>
  <div class="src"><b>Ratchet 2.0.2 and iOS theme</b>
   Mobile UI stylesheet and icon font, MIT licence (its licence file is included in the source). Copyright 2014 Connor Sears and other contributors. Corners squared by local overrides.
@@ -207,7 +208,7 @@ const brandsOf=(ts)=>ts.map(t=>bn(t.b).toLowerCase()).join(', ');
 const st={brand:'dmc',hex:'#a10c39',src:null,cands:[],coll:[],dates:{},sort:'date-new',patterns:[],qty:{},pconf:false,pundo:null,loc:{},types:[{n:1,cols:6,rows:3,per:6}],boxes:[{cols:6,rows:3,per:6}],spare:0,editLoc:null,editVals:null,locErr:'',locUndo:null,boxFilter:'all'};
 const key=t=>t.b+'|'+t.c;
 window.__collJSON='[]';
-function saveColl(){window.__collJSON=JSON.stringify({v:2,sort:st.sort,items:st.coll.map(k=>({k,t:st.dates[k]??null,q:st.qty[k]??1,l:st.loc[k]??null})),patterns:st.patterns,cols:st.boxes[0].cols,rows:st.boxes[0].rows,per:st.boxes[0].per,spare:st.spare,nbox:st.boxes.length,boxes:st.boxes,showde:!!st.showDE});if(typeof renderMap==='function')renderMap()}
+function saveColl(){window.__collJSON=JSON.stringify({v:2,sort:st.sort,items:st.coll.map(k=>({k,t:st.dates[k]??null,q:st.qty[k]??1,l:st.loc[k]??null})),patterns:st.patterns,cols:st.boxes[0].cols,rows:st.boxes[0].rows,per:st.boxes[0].per,spare:st.spare,nbox:st.boxes.length,boxes:st.boxes,showde:!!st.showDE,theme:st.theme});if(typeof renderMap==='function')renderMap()}
 const have=k=>st.coll.includes(k)&&(st.qty[k]??1)>0;
 const sk=k=>{const q=st.qty[k]??1;return q+' skein'+(q===1?'':'s')};
 const find=(b,c)=>{c=String(c).trim().toLowerCase().replace(/^0+(?=\d)/,'');return T.find(t=>t.b===b&&t.c.toLowerCase().replace(/^0+(?=\d)/,'')===c)};
@@ -442,6 +443,8 @@ window.__importCSV=text=>{try{
  csvMsg('Imported '+added+' new thread'+(added===1?'':'s')+(placed?' ('+placed+' with locations)':'')+'. '+had+' already in your collection '+(had===1?'was':'were')+' left as '+(had===1?'it is':'they are')+'.'+(bad.length?' Skipped '+bad.length+' not in the colour data: '+bad.slice(0,6).join(', ')+(bad.length>6?'…':'')+'.':''),false)
  }catch(e){csvMsg('Import failed: '+e.message,true)}};
 $('timp').onclick=()=>{window.__importReq=Date.now();csvMsg('Choose a CSV file…',false)};
+function applyTheme(){const h=document.documentElement;if(st.theme==='light'||st.theme==='dark')h.dataset.theme=st.theme;else delete h.dataset.theme}
+$('theme').onchange=()=>{st.theme=$('theme').value;applyTheme();saveColl()};
 $('showde').onchange=()=>{st.showDE=$('showde').checked;saveColl();renderMatch();renderCompare();if($('ptxt').value.trim())runPattern()};
 const topBtn=$('totop'),scroller=document.querySelector('.content');
 scroller.addEventListener('scroll',()=>{topBtn.hidden=scroller.scrollTop<400},{passive:true});
@@ -584,7 +587,7 @@ document.querySelector('.bar-tab').onclick=e=>{const a=e.target.closest('.tab-it
  let bl=Array.isArray(S.boxes)?S.boxes.filter(okB).slice(0,99).map(g=>({cols:g.cols,rows:g.rows,per:g.per})):[];
  if(!bl.length){const c=ok(S.cols,1,30,6),r=ok(S.rows,1,26,3),pp=ok(S.per,1,50,6),n=ok(S.nbox,1,99,1);bl=Array.from({length:n},()=>({cols:c,rows:r,per:pp}))}
  st.types=[];bl.forEach(g=>{const t=st.types[st.types.length-1];if(t&&t.cols===g.cols&&t.rows===g.rows&&t.per===g.per)t.n++;else st.types.push({n:1,cols:g.cols,rows:g.rows,per:g.per})});
- syncBoxes();st.spare=ok(S.spare,0,Math.min(...st.boxes.map(g=>g.per))-1,0);st.showDE=!!S.showde;if(S.mobile){['timp','texp'].forEach(id=>{$(id).style.display='none'});$('texpmsg').textContent='Importing and exporting CSV files works in the desktop app for now.';$('texpmsg').style.display='block'}$('showde').checked=st.showDE;renderTypes();$('bspare').value=st.spare;
+ syncBoxes();st.spare=ok(S.spare,0,Math.min(...st.boxes.map(g=>g.per))-1,0);st.showDE=!!S.showde;st.theme=['system','light','dark'].includes(S.theme)?S.theme:'system';applyTheme();$('theme').value=st.theme;if(S.mobile){['timp','texp'].forEach(id=>{$(id).style.display='none'});$('texpmsg').textContent='Importing and exporting CSV files works in the desktop app for now.';$('texpmsg').style.display='block'}$('showde').checked=st.showDE;renderTypes();$('bspare').value=st.spare;
  st.patterns=(Array.isArray(S.patterns)?S.patterns:[]).filter(x=>x&&typeof x.name==='string'&&typeof x.text==='string');$('tsort').value=st.sort;saveColl()})();
 syncBrand();setSrc(find('dmc','304'));renderThreads();renderPats();
 

@@ -1,4 +1,7 @@
 """Layout, accessibility and wording, checked on the rendered page at phone, small-phone and desktop widths."""
+import json
+import re
+
 import pytest
 
 from conftest import DATA, stash
@@ -510,3 +513,68 @@ def test_back_to_top_can_be_used_from_the_keyboard(open_page):
     page.keyboard.press("Enter")
     page.wait_for_timeout(900)
     assert page.evaluate("document.querySelector('.content').scrollTop") == 0
+
+
+# --- appearance setting: system, light or dark ---------------------------------
+
+def _bg(page):
+    return page.evaluate("getComputedStyle(document.body).backgroundColor")
+
+
+def _is_dark(rgb):
+    nums = [int(n) for n in re.findall(r"\d+", rgb)[:3]]
+    return sum(nums) / 3 < 60
+
+
+def test_appearance_and_delta_e_are_at_the_top_of_about(open_page):
+    page = open_page()
+    page.click("[data-tab=sources]")
+    ys = page.evaluate("""() => ({theme: document.getElementById('theme').getBoundingClientRect().top,
+        de: document.getElementById('showde').getBoundingClientRect().top,
+        licence: [...document.querySelectorAll('#p-sources .hd')].find(h => h.textContent.trim() === 'Licence').getBoundingClientRect().top})""")
+    assert ys["theme"] < ys["licence"] and ys["de"] < ys["licence"]
+    assert page.locator("#theme").bounding_box()["height"] >= 44
+    assert page.eval_on_selector_all("#theme option", "o => o.map(x => x.value)") == ["system", "light", "dark"]
+    assert page.locator("label[for=theme]").count() == 1
+
+
+def test_system_follows_the_device_light_and_dark(open_page):
+    assert not _is_dark(_bg(open_page(scheme="light")))
+    assert _is_dark(_bg(open_page(scheme="dark")))
+
+
+def test_choosing_dark_overrides_a_light_device_and_light_overrides_a_dark_one(open_page):
+    page = open_page(scheme="light")
+    page.click("[data-tab=sources]")
+    page.select_option("#theme", "dark")
+    assert _is_dark(_bg(page))
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+    dark = open_page(scheme="dark")
+    dark.click("[data-tab=sources]")
+    dark.select_option("#theme", "light")
+    assert not _is_dark(_bg(dark))
+    dark.select_option("#theme", "system")
+    assert _is_dark(_bg(dark))
+    assert dark.evaluate("document.documentElement.dataset.theme") is None
+
+
+def test_the_chosen_appearance_is_saved_and_restored(open_page):
+    page = open_page(scheme="light")
+    page.click("[data-tab=sources]")
+    page.select_option("#theme", "dark")
+    state = json.loads(page.evaluate("window.__collJSON"))
+    assert state["theme"] == "dark"
+    again = open_page(state, scheme="light")
+    assert _is_dark(_bg(again))
+    again.click("[data-tab=sources]")
+    assert again.input_value("#theme") == "dark"
+
+
+def test_every_screen_is_readable_when_dark_is_forced_on_a_light_device(open_page):
+    page = open_page({"v": 2, "items": [], "theme": "dark"}, scheme="light")
+    for tab in ("match", "threads", "pattern", "compare", "sources"):
+        page.click(f"[data-tab={tab}]")
+        assert _is_dark(page.evaluate("getComputedStyle(document.querySelector('.content')).backgroundColor")), tab
+    low = page.evaluate(CONTRAST_JS)
+    assert not low, low[:3]
+    assert not page.errors
