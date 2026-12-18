@@ -507,18 +507,18 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
  const sec=(t,s)=>by(s).length?`<div class="hd">${t} (${by(s).length})</div>`+by(s).map(row).join(''):'';
  // Threads of yours that this pattern would use: the exact ones, then substitutes. Only exact ones start ticked.
  const cands=[];
- ['have','same','close'].forEach(s=>res.filter(x=>x.s===s).forEach(x=>{const t=s==='have'?x.p:x.best.o,k=key(t);if(!cands.some(c=>c.k===k))cands.push({k,s,t,forP:x.p,d:x.best?x.best.d:0})}));
+ ['have','same','close','none'].forEach(s=>res.filter(x=>x.s===s&&(s==='have'||x.best)).forEach(x=>{const t=s==='have'?x.p:x.best.o,k=key(t);if(!cands.some(c=>c.k===k))cands.push({k,s,t,forP:x.p,d:x.best?x.best.d:0})}));
  const tfor=$('ptxt').value+'|'+$('pbr').value,prev=st.takeFor===tfor?(st.takeSel||{}):{};st.takeFor=tfor;
  st.takeSel=Object.fromEntries(cands.map(c=>[c.k,c.k in prev?prev[c.k]:c.s==='have']));st.takeCands=cands;
  const on=cands.filter(c=>st.takeSel[c.k]),onSk=on.reduce((a,c)=>a+(st.qty[c.k]??1),0);
- const why=c=>c.s==='have'?'Exact · '+sk(c.k):c.s==='same'?'Same colour as '+lbl(c.forP)+' · '+sk(c.k):'Close to '+lbl(c.forP)+' · '+tag(c.d)[0].toLowerCase()+(st.showDE?' (ΔE '+c.d.toFixed(1)+')':'')+' · '+sk(c.k);
+ const why=c=>c.s==='have'?'Exact · '+sk(c.k):c.s==='same'?'Same colour as '+lbl(c.forP)+' · '+sk(c.k):c.s==='none'?'No close match for '+lbl(c.forP)+' · nearest you own, '+tag(c.d)[0].toLowerCase()+(st.showDE?' (ΔE '+c.d.toFixed(1)+')':'')+' · '+sk(c.k):'Close to '+lbl(c.forP)+' · '+tag(c.d)[0].toLowerCase()+(st.showDE?' (ΔE '+c.d.toFixed(1)+')':'')+' · '+sk(c.k);
  const takeRow=c=>`<label class="row take"><input type="checkbox" data-take="${esc(c.k)}"${st.takeSel[c.k]?' checked':''}${st.pconf?' disabled':''}><span class="sw" style="background:${c.t.h}"></span><span class="t"><b>${esc(lbl(c.t))}</b><small>${esc(why(c)+locSuf(c.k))}</small></span></label>`;
  const askBtn=`<button class="btn btn-negative btn-outlined btn-block" id="takeask" data-prm="ask" style="margin:8px 0 0"${on.length?'':' disabled'}>${on.length?'Take these '+on.length+' thread'+(on.length===1?'':'s')+' out of my stash…':'Tick the threads to take out'}</button>`;
  const confirmBox=`<div class="src" style="border-left:4px solid #ff3b30;margin-top:8px"><b>Take ${on.length} thread${on.length===1?'':'s'} (${onSk} skein${onSk===1?'':'s'}) out of My stash?</b>
    <small>${esc(on.map(c=>lbl(c.t)).join(', '))}</small><small>Only the threads you ticked are taken out. You can undo straight afterwards.</small>
    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-negative btn-block" data-prm="yes" style="margin:0">Take them out</button><button class="btn btn-outlined btn-block" data-prm="no" style="margin:0">Cancel</button></div></div>`;
  const actions=!cands.length?'':`<details class="submenu" id="takedet"${st.takeOpen?' open':''}><summary><span>Take threads out of my stash <small id="takesum" style="font-weight:600;color:#0a58ca;margin-left:6px">${on.length} of ${cands.length} ticked</small></span> <span class="chev">›</span></summary>
-  <div class="pad" style="background:#fff;padding-bottom:10px"><div class="note" style="padding:0 0 6px">Only exact matches start ticked. Tick a substitute too if you used it up.</div>
+  <div class="pad" style="background:#fff;padding-bottom:10px"><div class="note" style="padding:0 0 6px">Only exact matches start ticked. Tick a substitute, or the nearest thread for one with no close match, if you used it up.</div>
   <div style="display:flex;gap:8px;margin-bottom:6px"><button class="mini wide" data-take-all="1">Tick all</button><button class="mini wide" data-take-none="1">Untick all</button></div>
   ${cands.map(takeRow).join('')}${st.pconf&&on.length?confirmBox:askBtn}</div></details>`;
  const undoBanner=st.pundo?`<div class="src" style="border-left:4px solid #007aff"><b>Took ${st.pundo.items.length} thread${st.pundo.items.length===1?'':'s'} (${st.pundo.items.reduce((a,x)=>a+x.q,0)} skeins) out of My stash.</b> <button class="mini" data-pundo="1" style="margin-left:6px">Undo</button></div>`:'';

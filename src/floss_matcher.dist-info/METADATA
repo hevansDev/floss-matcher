@@ -1,0 +1,11 @@
+Metadata-Version: 2.1
+Briefcase-Version: 0.4.8
+Name: floss-matcher
+Formal-Name: Floss Matcher
+App-ID: io.github.flossmatcher.floss-matcher
+Version: 0.1.0
+Home-page: https://example.com/floss-matcher
+Download-URL: https://example.com/floss-matcher
+Author: Floss Matcher contributors
+Author-email: floss-matcher@example.com
+Summary: Compare DMC and Anchor embroidery floss colours

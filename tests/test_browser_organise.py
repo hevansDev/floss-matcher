@@ -522,3 +522,26 @@ def test_a_thread_not_ticked_is_never_taken_out_and_the_list_has_labelled_boxes(
     assert [i["k"] for i in saved(page)["items"]] == ["dmc|310"]
     # every tick box sits inside a label, so it has a name and a big tap area
     assert page.evaluate("[...document.querySelectorAll('[data-take]')].every(b => b.closest('label') && b.closest('label').innerText.trim().length > 0)")
+
+
+def test_threads_with_no_close_match_list_the_nearest_thread_unticked(open_page):
+    # DMC 310 (black) has nothing close in a stash of one yellow thread, so 444 is offered as the nearest.
+    page = open_page(stash("dmc|444"))
+    out = run_pattern(page, "dmc 310")
+    assert "no close match" in out.lower()
+    _open_takeout(page)
+    boxes = dict(page.evaluate("[...document.querySelectorAll('[data-take]')].map(b => [b.dataset.take, b.checked])"))
+    assert boxes == {"dmc|444": False}
+    label = page.inner_text("[data-take='dmc|444'] >> xpath=ancestor::label")
+    assert "No close match for DMC 310" in label and "nearest you own" in label
+    assert page.is_disabled("#takeask")
+    page.check("[data-take='dmc|444']")
+    page.click("[data-prm=ask]")
+    page.click("[data-prm=yes]")
+    assert saved(page)["items"] == []
+
+
+def test_an_empty_stash_has_no_takeout_list(open_page):
+    page = open_page(stash())
+    run_pattern(page, "dmc 310")
+    assert page.query_selector("#takedet") is None
