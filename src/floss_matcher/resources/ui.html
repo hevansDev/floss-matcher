@@ -5,14 +5,15 @@
 <title>Floss Matcher</title>
 <style>{{CSS}}</style></head>
 <body>
-<header class="bar bar-nav"><h1 class="title" id="ttl">Match</h1></header>
+<header class="bar bar-nav"><h1 class="title" id="ttl">Search</h1></header>
 <nav class="bar bar-tab" role="tablist" aria-label="Sections">
- <a class="tab-item active" data-tab="match" role="tab" tabindex="0" aria-controls="p-match" aria-selected="true"><span class="icon icon-search"></span><span class="tab-label">Match</span></a>
+ <a class="tab-item active" data-tab="match" role="tab" tabindex="0" aria-controls="p-match" aria-selected="true"><span class="icon icon-search"></span><span class="tab-label">Search</span></a>
  <a class="tab-item" data-tab="threads" role="tab" tabindex="0" aria-controls="p-threads" aria-selected="false"><span class="icon icon-star"></span><span class="tab-label">My stash</span></a>
- <a class="tab-item" data-tab="pattern" role="tab" tabindex="0" aria-controls="p-pattern" aria-selected="false"><span class="icon icon-pages"></span><span class="tab-label">Pattern</span></a>
+ <a class="tab-item" data-tab="pattern" role="tab" tabindex="0" aria-controls="p-pattern" aria-selected="false"><span class="icon icon-pages"></span><span class="tab-label">Patterns</span></a>
  <a class="tab-item" data-tab="compare" role="tab" tabindex="0" aria-controls="p-compare" aria-selected="false"><span class="icon icon-list"></span><span class="tab-label">Compare</span></a>
- <a class="tab-item" data-tab="sources" role="tab" tabindex="0" aria-controls="p-sources" aria-selected="false"><span class="icon icon-info"></span><span class="tab-label">Sources</span></a>
+ <a class="tab-item" data-tab="sources" role="tab" tabindex="0" aria-controls="p-sources" aria-selected="false"><span class="icon icon-info"></span><span class="tab-label">About</span></a>
 </nav>
+<button type="button" class="totop" id="totop" hidden aria-label="Back to top">↑ Top</button>
 <div class="content" role="main">
 
 <div class="page on" id="p-match" role="tabpanel">
@@ -32,7 +33,7 @@
 
 <div class="page" id="p-threads" role="tabpanel">
  <div class="hd hh">Add threads you own <button class="helpq" aria-expanded="false" aria-controls="h-add" aria-label="Help: adding threads"><span>?</span></button></div>
- <div class="helptxt" id="h-add" hidden>Separate several with commas, and add x3 for several skeins (dmc 310 x3). Adding a thread you already have adds to its skein count. A number used by only one brand needs no prefix; otherwise write dmc, anchor, cosmo or madeira. You can also tap the star next to any result on the Match tab. Saved automatically on this device.</div>
+ <div class="helptxt" id="h-add" hidden>Separate several with commas, and add x3 for several skeins (dmc 310 x3). Adding a thread you already have adds to its skein count. A number used by only one brand needs no prefix; otherwise write dmc, anchor, cosmo or madeira. You can also tap the star next to any result on the Search tab. Saved automatically on this device.</div>
  <div class="pad" style="background:#fff;padding-bottom:4px">
   <input type="text" id="tin" placeholder="dmc 310, anchor 403, dmc 321" autocomplete="off">
   <button class="btn btn-primary btn-block" id="tadd" style="margin:0 0 6px">Add to my stash</button>
@@ -103,6 +104,9 @@
 </div>
 
 <div class="page" id="p-sources" role="tabpanel">
+ <div class="hd">About</div>
+ <div class="src"><b>Floss Matcher</b><small>Find the closest thread to any colour, keep track of your stash and see where everything lives in your boxes. Free software, made by Hugh Evans.</small>
+  <a class="btn btn-outlined btn-block" href="https://github.com/hevansDev/floss-matcher" rel="noopener" style="margin:10px 0 0;text-decoration:underline">View the project on GitHub</a></div>
  <div class="hd">Licence</div>
  <div class="src"><b>Floss Matcher</b>
   Free software under the GNU General Public License, version 3 (GPL-3.0). Copyright 2026 Hugh Evans. You may use, share and change it, and anyone you pass it to gets the same rights. It comes with no warranty.
@@ -241,7 +245,7 @@ function renderCompare(){
   <div class="t"><b>${esc(x.c.label)}${k===0&&rows.length>1?' — closest':''}</b><small>${esc(x.c.n)}</small><div class="bar-d"><i style="width:${pct}%"></i></div></div>
   <div class="r">${deTxt(x.d,2)}<span class="tag ${t}">${l}</span></div>
   <button class="mini" data-del="${x.i}" aria-label="Remove ${esc(x.c.label)} from compare">×</button></div>`}).join('')
- :'<div class="note">Nothing to compare yet. Add a few colours above, or tap + next to a result on the Match tab.</div>'}
+ :'<div class="note">Nothing to compare yet. Add a few colours above, or tap + next to a result on the Search tab.</div>'}
 
 function addCands(text){const parts=text.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean),bad=[];
  parts.forEach(p=>{const c=parseOne(p);if(!c){bad.push(p);return}
@@ -306,7 +310,7 @@ function renderThreads(){
  let lastG=null;
  $('tres').innerHTML=items.length?items.map(t=>{const g=t.l?t.l.b+'|'+slotInfo(t.l.s,t.l.b).comp:'';let head='';
   if(st.sort==='loc'&&g!==lastG){lastG=g;head=`<div class="hd">${g?'Box '+t.l.b+' · compartment '+slotInfo(t.l.s,t.l.b).comp:'No location'}</div>`}
-  return head+`<div class="row"><div class="sw" style="background:${t.h}"></div><div class="t"><b>${bn(t.b)} ${esc(t.c)}</b><small>${esc(t.n)}</small><small>Added ${esc(fmtDate(t.t))}</small><div class="qty${t.q?'':' out'}"><button class="mini" data-q="${esc(t.k)}|-1" aria-label="One fewer skein">−</button><b>${t.q}</b> skein${t.q===1?'':'s'}<button class="mini" data-q="${esc(t.k)}|1" aria-label="One more skein">+</button></div>${locLine(t)}</div><button class="mini" data-rm="${esc(t.k)}" aria-label="Remove">×</button></div>`}).join(''):'<div class="note">'+(all.length?'No threads match this filter.':'No threads saved yet.')+'</div>'}
+  return head+`<div class="row" data-row="${esc(t.k)}"><div class="sw" style="background:${t.h}"></div><div class="t"><b>${bn(t.b)} ${esc(t.c)}</b><small>${esc(t.n)}</small><small>Added ${esc(fmtDate(t.t))}</small><div class="qty${t.q?'':' out'}"><button class="mini" data-q="${esc(t.k)}|-1" aria-label="One fewer skein">−</button><b>${t.q}</b> skein${t.q===1?'':'s'}<button class="mini" data-q="${esc(t.k)}|1" aria-label="One more skein">+</button></div>${locLine(t)}</div><button class="mini" data-rm="${esc(t.k)}" aria-label="Remove">×</button></div>`}).join(''):'<div class="note">'+(all.length?'No threads match this filter.':'No threads saved yet.')+'</div>'}
 function locClick(e){const g=a=>e.target.closest(a);
  if(g('[data-ledit]')){st.editLoc=g('[data-ledit]').dataset.ledit;st.locErr='';st.editVals=null;renderThreads();return true}
  if(g('[data-lcancel]')){st.editLoc=null;st.locErr='';st.editVals=null;renderThreads();return true}
@@ -332,7 +336,7 @@ function renderMap(){const det=$('mapmenu');if(!det)return;const tq=($('tfind').
    const segs=Array.from({length:per},(_,p)=>{const k=occ[b+'|'+(ci*per+p+1)];if(!k)return'<b class="x"></b>';any=true;
     const[bb,cc]=k.split('|'),f=find(bb,cc),h=mapMatch(k,tq);if(h)hitC=true;
     const tip=compLabel(ci,b)+' · #'+(p+1)+' · '+bn(bb)+' '+cc+(f&&nameOf(f)?' · '+nameOf(f):'');
-    return`<b style="background:${f?f.h:'#dddddd'}" class="${tq?(h?'hl':'dim'):''}" data-tip="${esc(tip)}" title="${esc(tip)}"></b>`}).join('');
+    return`<b style="background:${f?f.h:'#dddddd'}" class="${tq?(h?'hl':'dim'):''}" data-tip="${esc(tip)}" data-k="${esc(k)}" title="${esc(tip)}"></b>`}).join('');
    return`<div class="bxc${any?'':' e'}${hitC?' hit':''}"><i>${compLabel(ci,b)}</i><span class="stk" style="--h:${Math.max(2,Math.min(8,Math.floor(40/per)))}px">${segs}</span></div>`}).join('');
   html+=`<div class="hd" style="padding-left:0">Box ${b} · ${g.cols} × ${g.rows} · ${n} thread${n===1?'':'s'}</div><div class="bx"><div role="img" aria-label="Box ${b}, ${g.cols} compartments across and ${g.rows} down, ${n} thread${n===1?'':'s'} filed."><div class="bxg" style="grid-template-columns:repeat(${g.cols},minmax(0,1fr))">${cells}</div></div><div class="bxcap" role="status" aria-live="polite">Hover over or tap a colour to see which thread it is.</div></div>`}
  out.innerHTML=html}
@@ -440,7 +444,19 @@ window.__importCSV=text=>{try{
  }catch(e){csvMsg('Import failed: '+e.message,true)}};
 $('timp').onclick=()=>{window.__importReq=Date.now();csvMsg('Choose a CSV file…',false)};
 $('showde').onchange=()=>{st.showDE=$('showde').checked;saveColl();renderMatch();renderCompare();if($('ptxt').value.trim())runPattern()};
-$('tfind').oninput=()=>{renderThreads();renderMap()};$('mapmenu').addEventListener('toggle',renderMap);$('mapout').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('[data-tip]');if(!s)return;const cap=s.closest('.bx').querySelector('.bxcap');if(cap)cap.textContent=s.dataset.tip});$('mapout').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('[data-tip]');if(!s)return;const cap=s.closest('.bx').querySelector('.bxcap');if(cap)cap.textContent=s.dataset.tip});
+const topBtn=$('totop'),scroller=document.querySelector('.content');
+scroller.addEventListener('scroll',()=>{topBtn.hidden=scroller.scrollTop<400},{passive:true});
+topBtn.onclick=()=>{scroller.scrollTo({top:0,behavior:calm()?'auto':'smooth'});topBtn.hidden=true};
+$('tfind').oninput=()=>{renderThreads();renderMap()};$('mapmenu').addEventListener('toggle',renderMap);$('mapout').addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('[data-tip]');if(!s)return;const cap=s.closest('.bx').querySelector('.bxcap');if(cap)cap.textContent=s.dataset.tip});$('mapout').addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('[data-tip]');if(!s)return;const cap=s.closest('.bx').querySelector('.bxcap');if(cap)cap.textContent=s.dataset.tip;if(s.dataset.k)showInList(s.dataset.k)});
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function showInList(k){const find1=()=>[...$('tres').querySelectorAll('[data-row]')].find(r=>r.dataset.row===k);
+ let row=find1();
+ if(!row){$('tfind').value='';st.boxFilter='all';renderThreads();renderMap();row=find1()}  // the filter was hiding it
+ if(!row)return;
+ document.querySelectorAll('#tres .row.flash').forEach(x=>x.classList.remove('flash'));
+ row.classList.add('flash');row.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'});
+ const[b,c]=k.split('|');$('mapsum').textContent='';st.lastJump=k;
+ clearTimeout(showInList.t);showInList.t=setTimeout(()=>row.classList.remove('flash'),4000)}
 $('tbox').onchange=()=>{st.boxFilter=$('tbox').value;renderThreads()};
 $('tsort').onchange=()=>{st.sort=$('tsort').value;saveColl();renderThreads()};
 function addThreads(text){const parts=text.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),bad=[];
@@ -491,11 +507,11 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
  const sec=(t,s)=>by(s).length?`<div class="hd">${t} (${by(s).length})</div>`+by(s).map(row).join(''):'';
  const mine=found.filter(p=>st.coll.includes(key(p))),mineSk=mine.reduce((a,p)=>a+(st.qty[key(p)]??1),0);
  const actions=!mine.length?'':st.pconf
-  ?`<div class="src" style="border-left:4px solid #ff3b30"><b>Remove ${mine.length} thread${mine.length===1?'':'s'} (${mineSk} skein${mineSk===1?'':'s'}) from My stash?</b>
-   <small>${esc(mine.map(lbl).join(', '))}</small><small>Only the pattern’s own threads are removed, not any substitutes. You can undo straight afterwards.</small>
-   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-negative btn-block" data-prm="yes" style="margin:0">Remove</button><button class="btn btn-outlined btn-block" data-prm="no" style="margin:0">Cancel</button></div></div>`
-  :`<div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc"><button class="btn btn-negative btn-outlined btn-block" data-prm="ask" style="margin:0">Remove these ${mine.length} thread${mine.length===1?'':'s'} from my collection…</button></div>`;
- const undoBanner=st.pundo?`<div class="src" style="border-left:4px solid #007aff"><b>Removed ${st.pundo.items.length} thread${st.pundo.items.length===1?'':'s'} (${st.pundo.items.reduce((a,x)=>a+x.q,0)} skeins) from My stash.</b> <button class="mini" data-pundo="1" style="margin-left:6px">Undo</button></div>`:'';
+  ?`<div class="src" style="border-left:4px solid #ff3b30"><b>Take ${mine.length} thread${mine.length===1?'':'s'} (${mineSk} skein${mineSk===1?'':'s'}) out of My stash?</b>
+   <small>${esc(mine.map(lbl).join(', '))}</small><small>Only the pattern’s own threads are taken out, not any substitutes. You can undo straight afterwards.</small>
+   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-negative btn-block" data-prm="yes" style="margin:0">Take them out</button><button class="btn btn-outlined btn-block" data-prm="no" style="margin:0">Cancel</button></div></div>`
+  :`<div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc"><button class="btn btn-negative btn-outlined btn-block" data-prm="ask" style="margin:0">Take these ${mine.length} thread${mine.length===1?'':'s'} out of my stash…</button></div>`;
+ const undoBanner=st.pundo?`<div class="src" style="border-left:4px solid #007aff"><b>Took ${st.pundo.items.length} thread${st.pundo.items.length===1?'':'s'} (${st.pundo.items.reduce((a,x)=>a+x.q,0)} skeins) out of My stash.</b> <button class="mini" data-pundo="1" style="margin-left:6px">Undo</button></div>`:'';
  $('pres').innerHTML=undoBanner+(!found.length&&!bad.length?'<div class="note">Enter the threads from your pattern, then check them against My stash.</div>':
   `<div class="hd">Result · ${found.length} thread${found.length===1?'':'s'}</div>
   <div class="src"><b>${cnt.have} exact · ${cnt.same} same colour · ${cnt.close} close · <span style="color:#ff3b30">${cnt.none} no close match</span></b>
@@ -504,7 +520,7 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
   ${buy.length?'<small style="color:#b3261e">Still needed: '+esc(buy.join(', '))+'</small>':''}</div>`
   +(buy.length?`<div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc;display:flex;gap:8px"><button class="btn btn-primary btn-outlined btn-block" data-shop="csv" style="margin:0">Save shopping list (CSV)</button><button class="btn btn-outlined btn-block" data-shop="copy" style="margin:0">Copy list</button></div>`:'')
   +actions+sec('No close match — flagged','none')+sec('Close','close')+sec('Same colour, other brand or number','same')+sec('Exact — you own these','have')
-  +(bad.length?`<div class="hd">Not recognised (${bad.length})</div><div class="src">${esc(bad.join(', '))}<small>These numbers aren’t in the colour data. Check the spelling, or look them up by hex on the Match tab.</small></div>`:''))}
+  +(bad.length?`<div class="hd">Not recognised (${bad.length})</div><div class="src">${esc(bad.join(', '))}<small>These numbers aren’t in the colour data. Check the spelling, or look them up by hex on the Search tab.</small></div>`:''))}
 function renderPats(){$('pats').innerHTML=st.patterns.length?'<div class="hd">Saved patterns</div>'+st.patterns.map((q,i)=>`<div class="row"><div class="t"><b>${esc(q.name)}</b><small>${parsePattern(q.text,q.brand||'dmc').found.length} threads</small></div><button class="mini" data-load="${i}">Open</button><button class="mini" data-delp="${i}" aria-label="Delete">×</button></div>`).join(''):''}
 $('pgo').onclick=()=>runPattern();$('pthr').onchange=()=>runPattern();$('pbr').onchange=()=>runPattern();
 $('psave').onclick=()=>{const text=$('ptxt').value.trim();if(!text)return;const name=$('pname').value.trim()||('Pattern '+(st.patterns.length+1));
@@ -545,7 +561,7 @@ $('cres').onclick=e=>{const d=e.target.closest('[data-del]');if(d){st.cands.spli
 document.querySelector('.bar-tab').onclick=e=>{const a=e.target.closest('.tab-item');if(!a)return;
  document.querySelectorAll('.tab-item').forEach(x=>{x.classList.toggle('active',x===a);x.setAttribute('aria-selected',x===a?'true':'false')});
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+a.dataset.tab));
- $('ttl').textContent=a.querySelector('.tab-label').textContent;window.scrollTo(0,0);if(a.dataset.tab==='pattern'&&$('ptxt').value.trim())runPattern()};
+ $('ttl').textContent=a.querySelector('.tab-label').textContent;window.scrollTo(0,0);document.querySelector('.content').scrollTop=0;$('totop').hidden=true;if(a.dataset.tab==='pattern'&&$('ptxt').value.trim())runPattern()};
 (()=>{const S=window.__STATE__||{},items=Array.isArray(S.items)?S.items:[];
  items.forEach(x=>{const k=typeof x==='string'?x:x&&x.k;if(typeof k==='string'&&k.includes('|')&&!st.coll.includes(k)){st.coll.push(k);st.dates[k]=(x&&typeof x==='object'&&typeof x.t==='number')?x.t:null;st.qty[k]=(x&&typeof x==='object'&&Number.isInteger(x.q)&&x.q>=0)?Math.min(999,x.q):1;const l=x&&typeof x==='object'?x.l:null;if(l&&Number.isInteger(l.b)&&Number.isInteger(l.s)&&l.b>=1&&l.s>=1)st.loc[k]={b:l.b,s:l.s}}});
  if(sorters[S.sort])st.sort=S.sort;

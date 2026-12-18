@@ -83,10 +83,10 @@ Adding to the tests is welcome, especially anywhere the suite does not look yet.
 
 ## Colour data
 
-Please keep `data.json` honest about where values come from, and credit every source on the **Sources** tab in `ui.html` and in `LICENSE`.
+Please keep `data.json` honest about where values come from, and credit every source on the **About** tab in `ui.html` and in `LICENSE`.
 
-- DMC, Cosmo, Madeira and Anchor values come from the sources listed on the Sources tab. Several are GPL-3.0, and the whole project is released under GPL-3.0 to match.
-- Do not add data whose licence you haven't checked. If a source has no licence, say so on the Sources tab.
+- DMC, Cosmo, Madeira and Anchor values come from the sources listed on the About tab. Several are GPL-3.0, and the whole project is released under GPL-3.0 to match.
+- Do not add data whose licence you haven't checked. If a source has no licence, say so on the About tab.
 - Entry format: `dmc`/`cosmo`/`madeira` are `[code, hex, name]`. `anchor` is `[code, hex, DMC equivalents, name, measured]`.
 - Codes with leading zeros (such as Madeira `0101`) are stored with the zero. Lookups ignore leading zeros.
 

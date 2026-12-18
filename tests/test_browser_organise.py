@@ -213,7 +213,7 @@ def test_removing_a_patterns_threads_takes_only_those_and_undo_brings_them_back(
     before = saved(page)["items"]
     run_pattern(page, "dmc 310, dmc 321, dmc 666")
     page.click("[data-prm=ask]")
-    assert "Remove 2 threads (4 skeins)" in page.inner_text("#pres")
+    assert "Take 2 threads (4 skeins) out of My stash" in page.inner_text("#pres")
     assert saved(page)["items"] == before, "nothing is removed until you confirm"
     page.click("[data-prm=yes]")
     assert [i["k"] for i in saved(page)["items"]] == ["dmc|444"]

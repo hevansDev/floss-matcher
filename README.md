@@ -33,19 +33,19 @@ Tell the app how many bobbin boxes you have and how each one is divided (for exa
 </tr>
 </table>
 
-Once your threads have places, the **Pattern** screen lists what to pull from your boxes in box order, so you can gather a whole project in one walk along the shelf.
+Once your threads have places, the **Patterns** screen lists what to pull from your boxes in box order, so you can gather a whole project in one walk along the shelf.
 
 ## Every screen
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/screenshots/match.png" alt="Match screen: DMC 321 with the closest shades from all four brands, each shown as a pair of swatches with a word such as Near match" width="240"><br><b>Match</b><br><sub>Closest shades across DMC, Anchor, Cosmo and Madeira</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/match.png" alt="Search screen: DMC 321 with the closest shades from all four brands, each shown as a pair of swatches with a word such as Near match" width="240"><br><b>Search</b><br><sub>Closest shades across DMC, Anchor, Cosmo and Madeira</sub></td>
 <td align="center" width="33%"><img src="docs/screenshots/stash.png" alt="My stash screen with fields to add threads, a box settings menu, search, sorting and a list of threads with skein counts" width="240"><br><b>My stash</b><br><sub>Skein counts, search, sorting, CSV import and export</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/pattern.png" alt="Pattern screen: 5 exact, 2 close and 3 no close match, a pull list in box order and flagged threads with the nearest thread you own" width="240"><br><b>Pattern</b><br><sub>What you have, what will do, and what to buy</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/pattern.png" alt="Patterns screen: 5 exact, 2 close and 3 no close match, a pull list in box order and flagged threads with the nearest thread you own" width="240"><br><b>Patterns</b><br><sub>What you have, what will do, and what to buy</sub></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/screenshots/compare.png" alt="Compare screen: several colours ranked from closest to furthest against DMC 321" width="240"><br><b>Compare</b><br><sub>Rank several colours against one target</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/sources.png" alt="Sources screen crediting the colour data and tools used" width="240"><br><b>Sources</b><br><sub>Where every colour comes from</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/sources.png" alt="About screen crediting the colour data and tools used" width="240"><br><b>About</b><br><sub>Where every colour comes from</sub></td>
 <td></td>
 </tr>
 </table>
@@ -54,12 +54,12 @@ Once your threads have places, the **Pattern** screen lists what to pull from yo
 
 ## What it does
 
-- **Match:** pick a DMC, Anchor, Cosmo or Madeira thread, or type a hex colour, and see the closest shades from all four brands, nearest first. Two swatches sit side by side, your target on the left and the match on the right, with a plain word such as "Near match" or "Different".
+- **Search:** pick a DMC, Anchor, Cosmo or Madeira thread, or type a hex colour, and see the closest shades from all four brands, nearest first. Two swatches sit side by side, your target on the left and the match on the right, with a plain word such as "Near match" or "Different".
 - **My stash:** record the threads you own and how many skeins of each. Typing a code you already have adds another skein. Sort by date added, colour, number, brand, name, number of skeins or where it is stored. Export your stash as a CSV file, or import one.
 - **Boxes:** tell the app how many bobbin boxes you have and how they are divided. It suggests where each thread should go, shows a picture of each box, and can fill in every thread's location after asking you to confirm.
-- **Pattern:** paste in the threads a pattern needs. Each one is marked as one you own, an identical or close substitute from your stash, or one with no close match. You get a list to pull from your boxes and a shopping list for the rest.
+- **Patterns:** paste in the threads a pattern needs. Each one is marked as one you own, an identical or close substitute from your stash, or one with no close match. You get a list to pull from your boxes and a shopping list for the rest.
 - **Compare:** type several colours at once, such as `#b02040, dmc 321, anchor 19`, and see which is closest to your target.
-- **Sources:** where every colour comes from.
+- **About:** where every colour comes from, the licence, and a link to the project on GitHub.
 
 Tap the **?** buttons for short explanations.
 
@@ -78,6 +78,6 @@ Floss Matcher is free with no adverts. If it saves you time, you can [leave a ti
 
 Floss Matcher is free software, released under the **GNU General Public License, version 3** (GPL-3.0). You can use it, share it and change it, and anyone you pass it on to gets the same rights. See [LICENSE](LICENSE).
 
-Some bundled colour data and tools have their own licences, and two data sources have no declared licence. [NOTICE.md](NOTICE.md) and the **Sources** tab in the app list every one and credit its author. Floss Matcher is not affiliated with DMC, Anchor, Cosmo or Madeira, and those names belong to their owners.
+Some bundled colour data and tools have their own licences, and two data sources have no declared licence. [NOTICE.md](NOTICE.md) and the **About** tab in the app list every one and credit its author. Floss Matcher is not affiliated with DMC, Anchor, Cosmo or Madeira, and those names belong to their owners.
 
 Want to help or build it yourself? See [CONTRIBUTING.md](CONTRIBUTING.md).

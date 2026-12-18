@@ -158,6 +158,13 @@ input[type=color]{width:44px;min-width:44px;height:44px;flex:none;margin:0;paddi
 .bxc .stk b.hl{position:relative;z-index:1;box-shadow:0 0 0 1px #fff,0 0 0 3px #000}
 .bxc.hit{border:2px solid #0a58ca;padding:1px;box-shadow:0 0 0 2px rgba(10,88,202,.25)}
 
+/* jump from the box map, and back to top */
+.row.flash{outline:3px solid #0a58ca;outline-offset:-3px;background:#e8f0fe!important}
+.totop{position:fixed;right:12px;bottom:62px;z-index:40;min-width:56px;min-height:44px;padding:0 12px;background:#0a58ca;color:#fff;border:2px solid #fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 0 0 1px #0a58ca}
+.totop[hidden]{display:none}
+@media (min-width:900px){.totop{right:24px;bottom:24px}}
+.bxc .stk b[data-k]{cursor:pointer}
+
 /* ---- Dark mode: follows the operating system's light or dark setting ---- */
 @media (prefers-color-scheme:dark){
  html{color-scheme:dark}
@@ -206,6 +213,8 @@ input[type=color]{width:44px;min-width:44px;height:44px;flex:none;margin:0;paddi
  .helpq span{background:#1c1c1e;border-color:#6aa8ff;color:#6aa8ff}
  .helpq[aria-expanded=true] span{background:#6aa8ff;color:#000}
  .helpclose{background:#6aa8ff;color:#000}
+ .row.flash{background:#1f2f4a!important;outline-color:#6aa8ff}
+ .totop{background:#6aa8ff;color:#000;border-color:#000;box-shadow:0 0 0 1px #6aa8ff}
 }
 @media (prefers-color-scheme:dark) and (min-width:900px){
  .bar-tab{border-right-color:#38383a!important}

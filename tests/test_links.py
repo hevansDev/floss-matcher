@@ -32,7 +32,7 @@ def test_only_other_websites_open_in_the_browser(url, external):
 
 def test_every_source_on_the_sources_tab_is_a_clickable_link():
     hrefs = re.findall(r'<a href="([^"]+)"', SOURCES)
-    assert hrefs, "the Sources tab has no links"
+    assert hrefs, "the About tab has no links"
     assert all(h.startswith("https://") for h in hrefs)
     for repo in ("HoangEditor/embroidery-floss-matcher", "ljcortesr/colorPalette", "embroidery-space/embroiderly",
                  "tallcoleman/CosmoToRGB", "inkstitch/inkstitch", "twbs/ratchet", "hevansDev/floss-matcher"):

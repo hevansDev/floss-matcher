@@ -426,3 +426,87 @@ def test_colour_swatches_keep_their_real_colours_in_dark_mode(open_page):
     page = open_page(stash("dmc|310"), scheme="dark")
     colours = page.evaluate("[...document.querySelectorAll('#res .pair i')].slice(0, 2).map(e => getComputedStyle(e).backgroundColor)")
     assert len(colours) == 2 and all(c.startswith("rgb") for c in colours)
+
+
+# --- tab names, About link, map jumps and back to top -------------------------------
+
+def long_placed_state(n=40):
+    keys = [f"dmc|{r[0]}" for r in DATA["dmc"][::10][:n]]
+    state = stash(*keys)
+    for i, item in enumerate(state["items"]):
+        item["l"] = {"b": 1, "s": i + 1}
+    return state, keys
+
+
+def test_tabs_are_called_search_my_stash_patterns_compare_and_about(open_page):
+    page = open_page(stash("dmc|310"))
+    labels = page.eval_on_selector_all(".tab-label", "els => els.map(e => e.textContent.trim())")
+    assert labels == ["Search", "My stash", "Patterns", "Compare", "About"]
+    for tab, title in zip(TABS, labels):
+        page.click(f"[data-tab={tab}]")
+        assert page.inner_text("#ttl").strip() == title
+
+
+def test_about_links_to_the_project_on_github(open_page):
+    page = open_page(stash("dmc|310"))
+    page.click("[data-tab=sources]")
+    link = page.get_by_role("link", name="View the project on GitHub")
+    assert link.get_attribute("href") == "https://github.com/hevansDev/floss-matcher"
+    assert link.is_visible()
+
+
+def test_clicking_a_colour_on_the_map_takes_you_to_it_in_the_list(open_page):
+    state, keys = long_placed_state()
+    page = open_page(state, width=390, height=600)
+    page.click("[data-tab=threads]")
+    page.evaluate("document.getElementById('mapmenu').open = true")
+    target = keys[-1]
+    page.locator(f"#mapout [data-k='{target}']").click(force=True)
+    page.wait_for_timeout(900)
+    row = page.locator(f"#tres [data-row='{target}']")
+    assert "flash" in row.get_attribute("class")
+    top = row.evaluate("e => e.getBoundingClientRect().top")
+    assert 0 <= top <= 600, top
+    assert page.evaluate("document.querySelector('.content').scrollTop") > 0
+
+
+def test_a_colour_hidden_by_the_search_is_still_found_when_clicked(open_page):
+    state, keys = long_placed_state()
+    page = open_page(state, width=390, height=600)
+    page.click("[data-tab=threads]")
+    page.evaluate("document.getElementById('mapmenu').open = true")
+    page.fill("#tfind", keys[0].split("|")[1])
+    assert page.locator(f"#tres [data-row='{keys[5]}']").count() == 0
+    page.locator(f"#mapout [data-k='{keys[5]}']").click(force=True)
+    page.wait_for_timeout(900)
+    assert page.locator(f"#tres [data-row='{keys[5]}']").count() == 1
+    assert page.input_value("#tfind") == ""
+
+
+def test_back_to_top_appears_when_scrolled_and_takes_you_back(open_page):
+    state, _ = long_placed_state()
+    page = open_page(state, width=390, height=600)
+    page.click("[data-tab=threads]")
+    assert page.locator("#totop").is_hidden()
+    page.evaluate("document.querySelector('.content').scrollTop = 1500")
+    page.wait_for_timeout(150)
+    assert page.locator("#totop").is_visible()
+    box = page.locator("#totop").bounding_box()
+    assert box["width"] >= 44 and box["height"] >= 44
+    assert box["y"] + box["height"] <= 600 - 49, "it must sit above the tab bar"
+    page.click("#totop")
+    page.wait_for_timeout(900)
+    assert page.evaluate("document.querySelector('.content').scrollTop") == 0
+    assert page.locator("#totop").is_hidden()
+
+
+def test_back_to_top_can_be_used_from_the_keyboard(open_page):
+    state, _ = long_placed_state()
+    page = open_page(state, width=390, height=600)
+    page.click("[data-tab=threads]")
+    page.evaluate("document.querySelector('.content').scrollTop = 1500")
+    page.wait_for_timeout(150)
+    page.focus("#totop")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(900)
+    assert page.evaluate("document.querySelector('.content').scrollTop") == 0
