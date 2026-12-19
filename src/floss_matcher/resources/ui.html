@@ -496,8 +496,8 @@ function addThreads(text){const parts=text.split(/[,;\n]+/).map(x=>x.trim()).fil
  placeAll(fresh);saveColl();const e=$('terr');
  if(bad.length){e.style.display='block';e.textContent='Not added: '+bad.join('; ')+'. Numbers missing from the colour data can’t be saved.'}else e.style.display='none';
  renderThreads()}
-$('tadd').onclick=()=>{addThreads($('tin').value);$('tin').value=''};
-$('tin').onkeydown=e=>{if(e.key==='Enter'){addThreads($('tin').value);$('tin').value=''}};
+$('tadd').onclick=()=>{addThreads($('tin').value);$('tin').value='';keepFocus('tin')};
+$('tin').onkeydown=e=>{if(e.key==='Enter'){addThreads($('tin').value);$('tin').value='';keepFocus('tin')}};
 $('tres').onclick=e=>{if(locClick(e))return;const q=e.target.closest('[data-q]');if(q){const v=q.dataset.q,i=v.lastIndexOf('|'),k=v.slice(0,i);st.qty[k]=Math.max(0,Math.min(999,(st.qty[k]??1)+ +v.slice(i+1)));saveColl();renderThreads();return}
  const r=e.target.closest('[data-rm]');if(r)toggleOwn(r.dataset.rm)};
 $('tclr').onclick=()=>{const n=st.coll.length;$('tclrq').textContent='Remove all '+n+' thread'+(n===1?'':'s')+' from My stash?';$('tclrundo').hidden=true;$('tclrask').hidden=false;$('tclryes').focus({preventScroll:true})};
@@ -559,7 +559,7 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
   +actions+sec('No close match — flagged','none')+sec('Close','close')+sec('Same colour, other brand or number','same')+sec('Exact — you own these','have')
   +(bad.length?`<div class="hd">Not recognised (${bad.length})</div><div class="src">${esc(bad.join(', '))}<small>These numbers aren’t in the colour data. Check the spelling, or look them up by hex on the Search tab.</small></div>`:''))}
 function renderPats(){$('pats').innerHTML=st.patterns.length?'<div class="hd">Saved patterns</div>'+st.patterns.map((q,i)=>`<div class="row"><div class="t"><b>${esc(q.name)}</b><small>${parsePattern(q.text,q.brand||'dmc').found.length} threads</small></div><button class="mini" data-load="${i}">Open</button><button class="mini" data-delp="${i}" aria-label="Delete">×</button></div>`).join(''):''}
-$('pgo').onclick=()=>runPattern();$('pthr').onchange=()=>runPattern();$('pbr').onchange=()=>runPattern();
+$('pgo').onclick=()=>{runPattern();keepFocus('ptxt')};$('pthr').onchange=()=>runPattern();$('pbr').onchange=()=>runPattern();
 $('psave').onclick=()=>{const text=$('ptxt').value.trim();if(!text)return;const name=$('pname').value.trim()||('Pattern '+(st.patterns.length+1));
  const ex=st.patterns.find(q=>q.name===name);if(ex){ex.text=text;ex.brand=$('pbr').value}else st.patterns.push({id:Date.now(),name,text,brand:$('pbr').value});
  saveColl();renderPats();runPattern()};
@@ -588,6 +588,10 @@ $('pres').onclick=e=>{const sh=e.target.closest('[data-shop]');if(sh){shopList(s
  if(o){toggleOwn(o.dataset.pown);runPattern()}};
 $('brand').onclick=e=>{const b=e.target.dataset.b;if(!b)return;st.brand=b;syncBrand();const t=find(b,$('code').value);if(t)setSrc(t)};
 $('code').oninput=()=>{const v=$('code').value.trim(),t=find(st.brand,v);if(t)setSrc(t);$('cmsg').textContent=v&&!t&&/^\d+$/.test(v.replace(/^0+/,''))&&v.length>=2?bn(st.brand)+' '+v+' isn’t in the colour data. Enter its hex below instead.':''};
+// Enter in a search box runs the search and keeps the cursor there, so you can keep typing.
+function keepFocus(id){const e=$(id);if(e)e.focus({preventScroll:true})}
+[['code','search'],['hexin','search'],['tfind','search'],['tin','enter'],['cin','enter']].forEach(([id,h])=>$(id).setAttribute('enterkeyhint',h));
+['code','hexin','tfind'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if($(id).oninput)$(id).oninput({target:$(id)});keepFocus(id)}));
 $('hexpick').oninput=e=>{$('hexin').value=e.target.value;$('hexin').dispatchEvent(new Event('input'))};
 $('hexin').oninput=e=>{const h=parseHex(e.target.value);if(!h)return;st.hex=h;st.src=null;$('code').value='';renderMatch();renderCompare()};
 $('show').onchange=renderMatch;$('n').onchange=renderMatch;
@@ -597,8 +601,8 @@ $('res').onclick=e=>{const o=e.target.closest('[data-own]');
  if(a){const[b,c]=a.dataset.add.split('|'),t=find(b,c);if(t&&!st.cands.some(x=>x.label===bn(t.b)+' '+t.c)){st.cands.push({h:t.h,label:bn(t.b)+' '+t.c,n:t.n});renderCompare()}
   a.textContent='✓';return}
  const r=e.target.closest('.row');if(r)setSrc(find(r.dataset.b,r.dataset.c))};
-$('cadd').onclick=()=>{addCands($('cin').value);$('cin').value=''};
-$('cin').onkeydown=e=>{if(e.key==='Enter'){addCands($('cin').value);$('cin').value=''}};
+$('cadd').onclick=()=>{addCands($('cin').value);$('cin').value='';keepFocus('cin')};
+$('cin').onkeydown=e=>{if(e.key==='Enter'){addCands($('cin').value);$('cin').value='';keepFocus('cin')}};
 $('cclr').onclick=()=>{st.cands=[];$('cerr').style.display='none';renderCompare()};
 $('cres').onclick=e=>{const d=e.target.closest('[data-del]');if(d){st.cands.splice(+d.dataset.del,1);renderCompare()}};
 document.querySelector('.bar-tab').onclick=e=>{const a=e.target.closest('.tab-item');if(!a)return;

@@ -578,3 +578,50 @@ def test_every_screen_is_readable_when_dark_is_forced_on_a_light_device(open_pag
     low = page.evaluate(CONTRAST_JS)
     assert not low, low[:3]
     assert not page.errors
+
+
+# --- search and entry boxes: left-aligned, and the cursor stays put ----------------------
+
+BOXES = [("match", "#code"), ("match", "#hexin"), ("threads", "#tfind"), ("threads", "#tin"),
+         ("pattern", "#ptxt"), ("compare", "#cin")]
+
+
+@pytest.mark.parametrize("tab,sel", BOXES)
+def test_text_in_every_search_and_entry_box_starts_on_the_left(open_page, tab, sel):
+    page = open_page(stash("dmc|310"))
+    page.click(f"[data-tab={tab}]")
+    align = page.evaluate("s => getComputedStyle(document.querySelector(s)).textAlign", sel)
+    assert align in ("left", "start"), (sel, align)
+
+
+@pytest.mark.parametrize("tab,sel,text", [("match", "#code", "321"), ("match", "#hexin", "#336699"),
+                                          ("threads", "#tfind", "310"), ("threads", "#tin", "dmc 444"),
+                                          ("compare", "#cin", "dmc 321")])
+def test_the_cursor_stays_in_the_box_after_pressing_enter(open_page, tab, sel, text):
+    page = open_page(stash("dmc|310"))
+    page.click(f"[data-tab={tab}]")
+    page.fill(sel, text)
+    page.press(sel, "Enter")
+    page.wait_for_timeout(120)
+    assert page.evaluate("s => document.activeElement === document.querySelector(s)", sel), sel
+    assert not page.errors
+
+
+@pytest.mark.parametrize("tab,sel,button,text", [("threads", "#tin", "#tadd", "dmc 444"),
+                                                 ("compare", "#cin", "#cadd", "dmc 321"),
+                                                 ("pattern", "#ptxt", "#pgo", "dmc 310, dmc 321")])
+def test_the_cursor_returns_to_the_box_after_clicking_its_button(open_page, tab, sel, button, text):
+    page = open_page(stash("dmc|310"))
+    page.click(f"[data-tab={tab}]")
+    page.fill(sel, text)
+    page.click(button)
+    page.wait_for_timeout(120)
+    assert page.evaluate("s => document.activeElement === document.querySelector(s)", sel), sel
+
+
+def test_enter_in_the_number_box_runs_the_search(open_page):
+    page = open_page()
+    page.fill("#code", "321")
+    page.press("#code", "Enter")
+    page.wait_for_timeout(150)
+    assert "321" in page.inner_text("#tgt1")

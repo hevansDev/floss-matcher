@@ -283,3 +283,6 @@ html[data-theme="light"]{color-scheme:light}
 .row.take{cursor:pointer;min-height:44px}
 .row.take input{flex:none;margin:0}
 .row.take .t b{font-size:16px}
+
+/* text in every search and entry box starts on the left, placeholders included */
+input[type=search],input[type=text],input[type=number],textarea{text-align:left!important}
