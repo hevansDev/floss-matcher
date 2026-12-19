@@ -545,3 +545,100 @@ def test_an_empty_stash_has_no_takeout_list(open_page):
     page = open_page(stash())
     run_pattern(page, "dmc 310")
     assert page.query_selector("#takedet") is None
+
+
+# --- new threads are filed using the layout you applied --------------------------------
+
+def _stash_with_layout(page_opener, n=12, **boxes):
+    keys = many_threads(n)
+    page = page_opener(stash(*keys))
+    set_boxes(page, **boxes)
+    apply_layout(page)
+    return page, keys
+
+
+def _add(page, text):
+    page.click("[data-tab=threads]")
+    page.fill("#tin", text)
+    page.click("#tadd")
+    page.wait_for_timeout(120)
+
+
+def _locs(page):
+    return {i["k"]: i["l"] for i in saved(page)["items"]}
+
+
+def test_a_new_thread_is_filed_beside_its_neighbour_without_moving_anything(open_page):
+    page, keys = _stash_with_layout(open_page, 12, nbox=2, cols=3, rows=2, per=4, spare=1)
+    before = _locs(page)
+    newcomer = next(f"dmc|{r[0]}" for r in DATA["dmc"] if f"dmc|{r[0]}" not in keys and r[0].isdigit())
+    _add(page, "dmc " + newcomer.split("|")[1])
+    after = _locs(page)
+    assert after[newcomer] is not None
+    assert {k: v for k, v in after.items() if k != newcomer} == before, "nothing already filed may move"
+    assert len({(l["b"], l["s"]) for l in after.values()}) == len(after), "no two threads share a place"
+    assert "Placed" in page.inner_text("#tnote")
+
+
+def test_without_an_applied_layout_new_threads_still_have_no_location(open_page):
+    page = open_page(stash("dmc|310"))
+    _add(page, "dmc 321")
+    assert _locs(page)["dmc|321"] is None
+    assert page.inner_text("#tnote") == ""
+    assert page.is_disabled("#bauto")
+
+
+def test_turning_automatic_filing_off_leaves_new_threads_unplaced(open_page):
+    page, _ = _stash_with_layout(open_page, 8, nbox=2, cols=3, rows=2, per=4, spare=1)
+    page.evaluate("document.getElementById('boxmenu').open = true")
+    page.uncheck("#bauto")
+    _add(page, "dmc 321")
+    assert _locs(page)["dmc|321"] is None
+    assert saved(page)["layout"]["auto"] is False
+
+
+def test_a_full_set_of_boxes_says_so_instead_of_overwriting(open_page):
+    # one box of 2x1 compartments holding 2 bobbins each = 4 places, all used by 4 threads
+    page, keys = _stash_with_layout(open_page, 4, nbox=1, cols=2, rows=1, per=2, spare=0, split=False)
+    before = _locs(page)
+    _add(page, "dmc 321")
+    assert _locs(page)["dmc|321"] is None
+    assert "No room left" in page.inner_text("#tnote")
+    assert {k: v for k, v in _locs(page).items() if k != "dmc|321"} == before
+
+
+def test_adding_the_same_thread_again_does_not_refile_it(open_page):
+    page, keys = _stash_with_layout(open_page, 8, nbox=2, cols=3, rows=2, per=4, spare=1)
+    before = _locs(page)
+    _add(page, keys[0].replace("dmc|", "dmc ") + " x2")
+    assert _locs(page) == before
+
+
+def test_starring_on_search_files_the_thread_too(open_page):
+    page, keys = _stash_with_layout(open_page, 8, nbox=2, cols=3, rows=2, per=4, spare=1)
+    page.click("[data-tab=match]")
+    page.fill("#code", "310")
+    page.dispatch_event("#code", "input")
+    page.wait_for_timeout(200)
+    star = page.locator("[data-own]", has_text="☆").first
+    assert star.count() == 1
+    key = star.get_attribute("data-own")
+    star.click()
+    assert _locs(page).get(key), f"{key} should have been filed"
+
+
+def test_undoing_the_layout_stops_automatic_filing(open_page):
+    page, _ = _stash_with_layout(open_page, 8, nbox=2, cols=3, rows=2, per=4, spare=1)
+    assert saved(page)["layout"] == {"mode": "fam-num", "split": True, "auto": True}
+    page.evaluate("document.getElementById('boxmenu').open = true")
+    page.click("text=Undo layout")
+    assert saved(page)["layout"] is None
+    _add(page, "dmc 321")
+    assert _locs(page)["dmc|321"] is None
+
+
+def test_the_applied_layout_survives_a_reload_and_still_files_new_threads(open_page):
+    page, _ = _stash_with_layout(open_page, 8, nbox=2, cols=3, rows=2, per=4, spare=1)
+    again = open_page(saved(page))
+    _add(again, "dmc 321")
+    assert _locs(again)["dmc|321"] is not None

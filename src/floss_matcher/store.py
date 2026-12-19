@@ -3,7 +3,7 @@
 """Save-file format. Kept free of any GUI imports so it can be tested on its own."""
 
 
-EMPTY = {"v": 2, "sort": "date-new", "items": [], "patterns": [], "cols": 6, "rows": 3, "per": 6, "spare": 0, "nbox": 1, "showde": False, "theme": "system",
+EMPTY = {"v": 2, "sort": "date-new", "items": [], "patterns": [], "cols": 6, "rows": 3, "per": 6, "spare": 0, "nbox": 1, "showde": False, "theme": "system", "layout": None,
          "boxes": [{"cols": 6, "rows": 3, "per": 6}]}
 
 
@@ -59,10 +59,16 @@ def normalise(data) -> dict:
             boxes.append(box(g) or (dict(boxes[-1]) if boxes else dict(legacy)))
     else:
         boxes = [dict(legacy) for _ in range(num("nbox", 1, 99, 1))]
+    lay = data.get("layout")
+    layout = None
+    if isinstance(lay, dict):
+        layout = {"mode": lay.get("mode") if lay.get("mode") in ("fam-num", "rainbow", "brand-num") else "fam-num",
+                  "split": bool(lay.get("split")), "auto": lay.get("auto") is not False}
     first = boxes[0]
     spare = num("spare", 0, min(g["per"] for g in boxes) - 1, 0)
     # The old single-shape fields stay in the file, describing box 1, so older readers still work.
     geometry = {"cols": first["cols"], "rows": first["rows"], "per": first["per"], "spare": spare,
                 "nbox": len(boxes), "boxes": boxes, "showde": bool(data.get("showde", False)),
-                "theme": data.get("theme") if data.get("theme") in ("system", "light", "dark") else "system"}
+                "theme": data.get("theme") if data.get("theme") in ("system", "light", "dark") else "system",
+                "layout": layout}
     return {"v": 2, "sort": data.get("sort") or "date-new", "items": items, "patterns": patterns, **geometry}

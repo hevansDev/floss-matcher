@@ -174,3 +174,19 @@ def test_a_bad_theme_falls_back_to_system_and_never_touches_the_threads():
     out = normalise({"v": 2, "items": items, "theme": "purple"})
     assert out["theme"] == "system"
     assert [(i["k"], i["q"]) for i in out["items"]] == [("dmc|310", 2)]
+
+
+# --- the applied layout is remembered so new threads can be filed ------------------
+
+def test_layout_defaults_to_none_and_keeps_a_valid_one():
+    assert normalise({"v": 2, "items": []})["layout"] is None
+    good = {"mode": "rainbow", "split": True, "auto": False}
+    assert normalise({"v": 2, "items": [], "layout": good})["layout"] == good
+
+
+def test_a_damaged_layout_is_repaired_or_dropped_and_threads_are_kept():
+    items = [{"k": "dmc|310", "t": 1, "q": 1, "l": {"b": 1, "s": 2}}]
+    assert normalise({"v": 2, "items": items, "layout": "nonsense"})["layout"] is None
+    out = normalise({"v": 2, "items": items, "layout": {"mode": "x"}})
+    assert out["layout"] == {"mode": "fam-num", "split": False, "auto": True}
+    assert out["items"][0]["l"] == {"b": 1, "s": 2}
