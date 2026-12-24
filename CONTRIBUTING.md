@@ -14,6 +14,10 @@ src/floss_matcher/
   app.py                          window, saving/loading, CSV dialogs, opening links
   page.py                         assembles the single page from the files below
   store.py                        the save-file format (no GUI, so it is easy to test)
+  pdf_import.py                   reads the thread key from a pattern PDF
+  chart.py                        draws chart pages and finds the stitch grid
+  library.py                      the patterns kept on this computer, with progress
+  resources/chart.js              the Patterns screen
   links.py                        which links open in the browser
   resources/ui.html               all screens and logic
   resources/app.css               style overrides and accessibility styles
@@ -67,6 +71,9 @@ The suite runs in about a minute and also runs on every push (`.github/workflows
 | --- | --- |
 | `test_store.py` | The save file. Old and new formats load without losing, changing or reordering a thread; bad values are repaired, never dropped. |
 | `test_data_and_page.py` | Colour data is complete and valid; the page cannot be broken by text a user typed; every source is credited; the project is GPL-3.0 throughout. |
+| `test_pdf_import.py` | Thread keys are found in pattern PDFs, and grid numbers and page numbers are not mistaken for threads. |
+| `test_library.py` | Adding a chart PDF: grid and key matching, saved progress, safe deletion. |
+| `test_browser_palettes.py` | Making palettes; marking, undoing and counting stitches on a chart. |
 | `test_links.py` | Source links are real, safe, and open in the browser rather than inside the app. |
 | `test_browser_maths.py` | CIEDE2000 against the 27 published reference pairs, sRGB to Lab, and the closeness words. |
 | `test_browser_lookup.py` | Finding threads: leading zeros, case, numbers shared between brands, hex colours. |

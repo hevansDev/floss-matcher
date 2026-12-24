@@ -1,2 +1,4 @@
 pytest
 playwright
+pypdf>=5
+pypdfium2==5.0.0

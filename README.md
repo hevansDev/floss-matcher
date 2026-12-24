@@ -33,7 +33,7 @@ Tell the app how many bobbin boxes you have and how each one is divided (for exa
 </tr>
 </table>
 
-Once your threads have places, the **Patterns** screen lists what to pull from your boxes in box order, so you can gather a whole project in one walk along the shelf.
+Once your threads have places, the **Palettes** screen lists what to pull from your boxes in box order, so you can gather a whole project in one walk along the shelf.
 
 ## Every screen
 
@@ -41,7 +41,7 @@ Once your threads have places, the **Patterns** screen lists what to pull from y
 <tr>
 <td align="center" width="33%"><img src="docs/screenshots/match.png" alt="Search screen: DMC 321 with the closest shades from all four brands, each shown as a pair of swatches with a word such as Near match" width="240"><br><b>Search</b><br><sub>Closest shades across DMC, Anchor, Cosmo and Madeira</sub></td>
 <td align="center" width="33%"><img src="docs/screenshots/stash.png" alt="My stash screen with fields to add threads, a box settings menu, search, sorting and a list of threads with skein counts" width="240"><br><b>My stash</b><br><sub>Skein counts, search, sorting, CSV import and export</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/pattern.png" alt="Patterns screen: 5 exact, 2 close and 3 no close match, a pull list in box order and flagged threads with the nearest thread you own" width="240"><br><b>Patterns</b><br><sub>What you have, what will do, and what to buy</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/pattern.png" alt="Palettes screen: 5 exact, 2 close and 3 no close match, a pull list in box order and flagged threads with the nearest thread you own" width="240"><br><b>Palettes</b><br><sub>What you have, what will do, and what to buy</sub></td>
 </tr>
 <tr>
 <td align="center" width="33%"><img src="docs/screenshots/compare.png" alt="Compare screen: several colours ranked from closest to furthest against DMC 321" width="240"><br><b>Compare</b><br><sub>Rank several colours against one target</sub></td>
@@ -57,7 +57,8 @@ Once your threads have places, the **Patterns** screen lists what to pull from y
 - **Search:** pick a DMC, Anchor, Cosmo or Madeira thread, or type a hex colour, and see the closest shades from all four brands, nearest first. Two swatches sit side by side, your target on the left and the match on the right, with a plain word such as "Near match" or "Different".
 - **My stash:** record the threads you own and how many skeins of each. Typing a code you already have adds another skein. Sort by date added, colour, number, brand, name, number of skeins or where it is stored. Export your stash as a CSV file, or import one.
 - **Boxes:** tell the app how many bobbin boxes you have and how they are divided. It suggests where each thread should go, shows a picture of each box, and can fill in every thread's location after asking you to confirm.
-- **Patterns:** paste in the threads a pattern needs. Each one is marked as one you own, an identical or close substitute from your stash, or one with no close match. You get a list to pull from your boxes and a shopping list for the rest.
+- **Patterns:** add a chart from a PDF and follow it on screen: mark off stitches, pick a thread to light up its squares, and see how many are left. From a pattern you can open its palette and choose substitutes from your stash, which the pattern then uses. Charts drawn with text symbols get their grid automatically; for others you set the grid by hand. Scanned charts have no thread key to read.
+- **Palettes:** lists of threads, made by hand or automatically when you add a pattern, each shown as a strip of colour. Check one against your stash to see what you own, what will do instead and what to buy.
 - **Compare:** type several colours at once, such as `#b02040, dmc 321, anchor 19`, and see which is closest to your target.
 - **About:** links to the project on GitHub and to support it on Ko-fi, the Light, Dark or same-as-your-device setting, an option to show the technical ΔE scores, then where every colour comes from and the licence.
 

@@ -10,6 +10,7 @@
  <a class="tab-item active" data-tab="match" role="tab" tabindex="0" aria-controls="p-match" aria-selected="true"><span class="icon icon-search"></span><span class="tab-label">Search</span></a>
  <a class="tab-item" data-tab="threads" role="tab" tabindex="0" aria-controls="p-threads" aria-selected="false"><span class="icon icon-star"></span><span class="tab-label">My stash</span></a>
  <a class="tab-item" data-tab="pattern" role="tab" tabindex="0" aria-controls="p-pattern" aria-selected="false"><span class="icon icon-pages"></span><span class="tab-label">Patterns</span></a>
+ <a class="tab-item" data-tab="palettes" role="tab" tabindex="0" aria-controls="p-palettes" aria-selected="false"><span class="icon icon-bars"></span><span class="tab-label">Palettes</span></a>
  <a class="tab-item" data-tab="compare" role="tab" tabindex="0" aria-controls="p-compare" aria-selected="false"><span class="icon icon-list"></span><span class="tab-label">Compare</span></a>
  <a class="tab-item" data-tab="sources" role="tab" tabindex="0" aria-controls="p-sources" aria-selected="false"><span class="icon icon-info"></span><span class="tab-label">About</span></a>
 </nav>
@@ -76,19 +77,45 @@
 </div>
 
 <div class="page" id="p-pattern" role="tabpanel">
- <div class="hd">Pattern threads</div>
+ <div id="plib">
+  <div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc">
+   <button class="btn btn-primary btn-block" id="ppdf" style="margin:0">Add a pattern from a PDF…</button>
+   <div class="note" id="ppdfmsg" role="status" aria-live="polite" style="display:none;padding:6px 0 0"></div></div>
+  <div id="plist"></div>
+ </div>
+ <div id="pview" hidden>
+  <div class="ctools"><button class="mini" id="cback">‹ Patterns</button><b id="cname"></b></div>
+  <div class="ctools"><button class="mini" id="cprev" aria-label="Previous page">‹</button><span id="cpage"></span><button class="mini" id="cnext" aria-label="Next page">›</button>
+   <button class="mini" id="czout" aria-label="Zoom out">−</button><button class="mini" id="czin" aria-label="Zoom in">+</button>
+   <button class="mini" id="cmark" aria-pressed="true">Mark</button><button class="mini" id="cmove" aria-pressed="false">Move</button>
+   <button class="mini" id="cundo">Undo</button>
+   <button class="mini" id="cpal">Palette and substitutes</button></div>
+  <div class="note" id="cstat" role="status" aria-live="polite" style="padding:4px 12px"></div>
+  <div class="pad" id="cgridset" hidden style="background:#fff">
+   <div style="font-size:13px;margin-bottom:6px">No stitch grid was found on this page. To mark stitches, set the grid by hand.</div>
+   <div style="display:flex;gap:8px"><input type="number" id="cgcols" min="2" max="1000" placeholder="Stitches wide" aria-label="Stitches wide"><input type="number" id="cgrows" min="2" max="1000" placeholder="Stitches high" aria-label="Stitches high"></div>
+   <button class="btn btn-outlined btn-block" id="cgrid" style="margin:0">Set grid</button>
+   <div class="note" id="cgmsg" role="status" aria-live="polite" style="padding:6px 0 0"></div></div>
+  <div class="ctools" id="cgridredo" hidden><button class="mini">Set the grid again (clears this page’s marks)</button></div>
+  <div id="cwrap"><canvas id="ccv" role="img" aria-label="Chart page"></canvas></div>
+  <div id="clegend"></div>
+ </div>
+</div>
+
+<div class="page" id="p-palettes" role="tabpanel">
+ <div class="hd">New palette</div>
  <div class="pad" style="background:#fff;padding-bottom:6px">
-  <input type="text" id="pname" placeholder="Pattern name (optional)" autocomplete="off">
+  <input type="text" id="pname" placeholder="Palette name (optional)" autocomplete="off">
   <textarea id="ptxt" rows="4" placeholder="dmc 310, 321, 666, 3799 …&#10;One per line or separated by commas. Quantities and notes after the number are ignored."></textarea>
   <div style="display:flex;gap:8px;margin-bottom:8px">
    <div style="flex:1"><label style="font-size:12px;color:#6d6d72">Numbers with no brand are</label><select id="pbr"><option value="dmc">DMC</option><option value="anchor">Anchor</option><option value="cosmo">Cosmo</option><option value="madeira">Madeira</option></select></div>
    <div style="flex:1"><div class="hh"><label for="pthr" style="font-size:13px;color:#595959">How close counts as a match</label><button class="helpq" aria-expanded="false" aria-controls="h-thr" aria-label="Help: how close counts as a match"><span>?</span></button></div><select id="pthr"><option value="3">Near match only</option><option value="6" selected>Very close or better</option><option value="10">Close or better</option></select><div class="helptxt" id="h-thr" hidden>Pick how forgiving the check is. “Near match only” accepts shades you could barely tell apart side by side; “Close or better” also accepts shades that are similar but visibly different. A thread that doesn’t reach your chosen level is flagged as having no close match.</div></div></div>
   <button class="btn btn-primary btn-block" id="pgo" style="margin:0 0 8px">Check against my stash</button>
-  <div style="display:flex;gap:8px"><button class="btn btn-outlined btn-block" id="psave" style="margin:0">Save pattern</button>
+  <div style="display:flex;gap:8px"><button class="btn btn-outlined btn-block" id="psave" style="margin:0">Save as palette</button>
   <button class="btn btn-outlined btn-block" id="pclr" style="margin:0">Clear</button></div></div>
- <div id="pats"></div>
  <div class="note" id="pshopmsg" role="status" aria-live="polite" style="display:none"></div>
  <div id="pres"></div>
+ <div id="pats"></div>
 </div>
 
 <div class="page" id="p-compare" role="tabpanel">
@@ -136,6 +163,10 @@
   Colour values for 500 Cosmo (Lecien) stranded cotton shades, sampled from the 2020 Cosmo colour card. The source has no shade names, so Cosmo threads show a number only.
   <small>tallcoleman/CosmoToRGB · Cosmo_2020–500.csv · <a href="https://github.com/tallcoleman/CosmoToRGB" rel="noopener">github.com/tallcoleman/CosmoToRGB</a></small>
   <em>MIT licence.</em></div>
+ <div class="src"><b>PDF reading</b>
+  Pattern PDFs are read on your computer with pypdf, and their pages drawn with pypdfium2 (PDFium).
+  <small><a href="https://github.com/py-pdf/pypdf" rel="noopener">github.com/py-pdf/pypdf</a> · <a href="https://github.com/pypdfium2-team/pypdfium2" rel="noopener">github.com/pypdfium2-team/pypdfium2</a></small>
+  <em>pypdf: BSD-3-Clause. pypdfium2 and PDFium: BSD-3-Clause and Apache-2.0.</em></div>
  <div class="src"><b>Madeira colour values</b>
   Colour values and names for 369 Madeira stranded cotton shades. Madeira numbers are shown with their leading zero, for example 0101; typing 101 finds the same shade.
   <small>Embroiderly · app/public/palettes/Madeira.embpal · <a href="https://github.com/embroidery-space/embroiderly" rel="noopener">github.com/embroidery-space/embroiderly</a></small>
@@ -517,6 +548,9 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
  const res=found.map(p=>{
   if(have(key(p)))return{p,s:'have'};
   const r=owned.map(o=>({o,d:dE(p.lab,o.lab)})).sort((a,b)=>a.d-b.d),b=r[0];
+  // A substitute you chose for this pattern counts, however close it is: it goes on the pull list, not the shopping list.
+  const want=st.forPattern&&window.__patternSubs(st.forPattern.id)[key(p)],pick=want&&r.find(x=>key(x.o)===want);
+  if(pick)return{p,s:pick.d<1?'same':'close',best:pick,alts:r.filter(x=>x!==pick).slice(0,2)};
   return b?{p,s:b.d<1?'same':b.d<=thr?'close':'none',best:b,alts:r.slice(1,3)}:{p,s:'none',alts:[]}});
  const by=s=>res.filter(x=>x.s===s),cnt={none:by('none').length,close:by('close').length,same:by('same').length,have:by('have').length};
  const pullT=[...new Map(res.filter(x=>x.s!=='none').map(x=>{const t=x.s==='have'?x.p:x.best.o;return[key(t),t]})).values()];
@@ -528,7 +562,7 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
   const alt=x.alts&&x.alts.length&&x.s!=='have'?'<small>Also: '+x.alts.map(a=>lbl(a.o)+' ('+tag(a.d)[0].toLowerCase()+(st.showDE?', ΔE '+a.d.toFixed(1):'')+')').join(', ')+'</small>':'';
   const o=x.best&&x.s!=='have'?x.best.o.h:x.p.h;
   return`<div class="row"><div class="sw pair"><i style="background:${x.p.h}"></i><i style="background:${o}"></i></div>
-  <div class="t"><b>${esc(lbl(x.p))}</b><small>${esc(x.p.n)}</small><small>${esc(use)}${esc(x.s==='have'?locSuf(key(x.p)):(x.best?locSuf(key(x.best.o)):''))}</small>${alt}</div>
+  <div class="t"><b>${esc(lbl(x.p))}</b><small>${esc(x.p.n)}</small><small>${esc(use)}${esc(x.s==='have'?locSuf(key(x.p)):(x.best?locSuf(key(x.best.o)):''))}</small>${alt}${subChoice(x)}</div>
   <div class="r"><span class="tag ${c}">${l}</span></div>
   <button class="mini" data-pown="${esc(key(x.p))}" aria-label="Toggle ${esc(lbl(x.p))} in my stash" aria-pressed="${st.coll.includes(key(x.p))}">${st.coll.includes(key(x.p))?'★':'☆'}</button></div>`};
  const sec=(t,s)=>by(s).length?`<div class="hd">${t} (${by(s).length})</div>`+by(s).map(row).join(''):'';
@@ -549,7 +583,7 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
   <div style="display:flex;gap:8px;margin-bottom:6px"><button class="mini wide" data-take-all="1">Tick all</button><button class="mini wide" data-take-none="1">Untick all</button></div>
   ${cands.map(takeRow).join('')}${st.pconf&&on.length?confirmBox:askBtn}</div></details>`;
  const undoBanner=st.pundo?`<div class="src" style="border-left:4px solid #007aff"><b>Took ${st.pundo.items.length} thread${st.pundo.items.length===1?'':'s'} (${st.pundo.items.reduce((a,x)=>a+x.q,0)} skeins) out of My stash.</b> <button class="mini" data-pundo="1" style="margin-left:6px">Undo</button></div>`:'';
- $('pres').innerHTML=undoBanner+(!found.length&&!bad.length?'<div class="note">Enter the threads from your pattern, then check them against My stash.</div>':
+ $('pres').innerHTML=subBanner(res)+undoBanner+(!found.length&&!bad.length?'<div class="note">Enter the threads from your pattern, then check them against My stash.</div>':
   `<div class="hd">Result · ${found.length} thread${found.length===1?'':'s'}</div>
   <div class="src"><b>${cnt.have} exact · ${cnt.same} same colour · ${cnt.close} close · <span style="color:#ff3b30">${cnt.none} no close match</span></b>
   ${owned.length?'':'<em>Your stash is empty, so nothing can be matched yet.</em>'}
@@ -558,14 +592,27 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
   +(buy.length?`<div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc;display:flex;gap:8px"><button class="btn btn-primary btn-outlined btn-block" data-shop="csv" style="margin:0">Save shopping list (CSV)</button><button class="btn btn-outlined btn-block" data-shop="copy" style="margin:0">Copy list</button></div>`:'')
   +actions+sec('No close match — flagged','none')+sec('Close','close')+sec('Same colour, other brand or number','same')+sec('Exact — you own these','have')
   +(bad.length?`<div class="hd">Not recognised (${bad.length})</div><div class="src">${esc(bad.join(', '))}<small>These numbers aren’t in the colour data. Check the spelling, or look them up by hex on the Search tab.</small></div>`:''))}
-function renderPats(){$('pats').innerHTML=st.patterns.length?'<div class="hd">Saved patterns</div>'+st.patterns.map((q,i)=>`<div class="row"><div class="t"><b>${esc(q.name)}</b><small>${parsePattern(q.text,q.brand||'dmc').found.length} threads</small></div><button class="mini" data-load="${i}">Open</button><button class="mini" data-delp="${i}" aria-label="Delete">×</button></div>`).join(''):''}
+// Opened from a pattern, each thread you don't own can be swapped for one you do; the chart then uses it.
+function subBanner(res){const F=st.forPattern;if(!F)return'';const S=window.__patternSubs(F.id),n=res.filter(x=>S[key(x.p)]).length;
+ // missing: not in your stash and not yet swapped; each has a closest thread you own unless the stash is empty
+ st.subFill=res.filter(x=>x.s!=='have'&&x.best&&!S[key(x.p)]).map(x=>[key(x.p),key(x.best.o)]);
+ return`<div class="src" style="border-left:4px solid #007aff"><b>Substitutes for ${esc(F.name)}</b><small>${n?n+' in use. ':''}Choose what to stitch with under any thread below. The pattern updates to match.</small><div class="subacts"><button class="btn btn-primary btn-block" data-subfill="1"${st.subFill.length?'':' disabled'}>Stitch with closest substitutes for all missing</button><button class="btn btn-outlined btn-block" data-subclear="1"${Object.keys(S).length?'':' disabled'}>Clear substitutes</button><button class="btn btn-outlined btn-block" data-back="1">Back to pattern</button></div></div>`}
+function subChoice(x){const F=st.forPattern;if(!F)return'';const k=key(x.p),now=window.__patternSubs(F.id)[k]||'';
+ const opts=(x.best?[x.best,...(x.alts||[])]:[]).map(a=>[key(a.o),lbl(a.o)+' ('+tag(a.d)[0].toLowerCase()+')']);
+ if(now&&!opts.some(o=>o[0]===now))opts.push([now,now.replace('|',' ').toUpperCase()]);
+ if(!opts.length)return'';
+ return`<select data-sub="${esc(k)}" aria-label="Stitch ${esc(lbl(x.p))} with"><option value="">Stitch with ${esc(lbl(x.p))} (original)</option>${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===now?' selected':''}>Stitch with ${esc(o[1])}</option>`).join('')}</select>`}
+window.__openPatternPalette=(id,name,threads)=>{st.forPattern={id,name};st.pundo=null;$('pname').value=name;$('ptxt').value=threads.join(', ');$('pbr').value='dmc';
+ document.querySelector('[data-tab=palettes]').click();runPattern()};
+function renderPats(){$('pats').innerHTML=st.patterns.length?'<div class="hd">Saved palettes</div>'+st.patterns.map((q,i)=>{const f=parsePattern(q.text,q.brand||'dmc').found;return`<div class="row"><div class="t"><b>${esc(q.name)}</b><small>${f.length} thread${f.length===1?'':'s'}</small><span class="strip" aria-hidden="true">${f.map(t=>`<i style="background:${t.h}"></i>`).join('')}</span></div><button class="mini" data-load="${i}">Open</button><button class="mini" data-delp="${i}" aria-label="Delete ${esc(q.name)}">×</button></div>`}).join(''):'<div class="note">No saved palettes yet. Type a pattern’s threads above and choose Save as palette, or add a pattern on the Patterns tab.</div>'}
 $('pgo').onclick=()=>{runPattern();keepFocus('ptxt')};$('pthr').onchange=()=>runPattern();$('pbr').onchange=()=>runPattern();
-$('psave').onclick=()=>{const text=$('ptxt').value.trim();if(!text)return;const name=$('pname').value.trim()||('Pattern '+(st.patterns.length+1));
+$('psave').onclick=()=>{const text=$('ptxt').value.trim();if(!text)return;const name=$('pname').value.trim()||('Palette '+(st.patterns.length+1));
  const ex=st.patterns.find(q=>q.name===name);if(ex){ex.text=text;ex.brand=$('pbr').value}else st.patterns.push({id:Date.now(),name,text,brand:$('pbr').value});
- saveColl();renderPats();runPattern()};
-$('pclr').onclick=()=>{$('ptxt').value='';$('pname').value='';st.pundo=null;runPattern()};
+ saveColl();renderPats();runPattern();};
+$('ptxt').addEventListener('input',()=>{st.forPattern=null});
+$('pclr').onclick=()=>{st.forPattern=null;$('ptxt').value='';$('pname').value='';st.pundo=null;runPattern()};
 $('pats').onclick=e=>{const l=e.target.closest('[data-load]'),d=e.target.closest('[data-delp]');
- if(l){const q=st.patterns[+l.dataset.load];$('pname').value=q.name;$('ptxt').value=q.text;$('pbr').value=q.brand||'dmc';st.pundo=null;runPattern();window.scrollTo(0,0)}
+ if(l){st.forPattern=null;const q=st.patterns[+l.dataset.load];$('pname').value=q.name;$('ptxt').value=q.text;$('pbr').value=q.brand||'dmc';st.pundo=null;runPattern();window.scrollTo(0,0);document.querySelector('.content').scrollTop=0}
  if(d){st.patterns.splice(+d.dataset.delp,1);saveColl();renderPats()}};
 function removePatternThreads(){
  const ks=(st.takeCands||[]).map(c=>c.k).filter(k=>st.takeSel&&st.takeSel[k]&&st.coll.includes(k));if(!ks.length)return;
@@ -578,9 +625,14 @@ function undoRemove(){if(!st.pundo)return;
 function refreshTake(){const c=st.takeCands||[],on=c.filter(x=>st.takeSel[x.k]),s=$('takesum'),b=$('takeask');
  if(s)s.textContent=on.length+' of '+c.length+' ticked';
  if(b){b.disabled=!on.length;b.textContent=on.length?'Take these '+on.length+' thread'+(on.length===1?'':'s')+' out of my stash…':'Tick the threads to take out'}}
-$('pres').addEventListener('change',e=>{const t=e.target.closest&&e.target.closest('[data-take]');if(!t)return;st.takeSel[t.dataset.take]=t.checked;refreshTake()});
+$('pres').addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-sub]');
+ if(s&&st.forPattern){window.__setPatternSub(st.forPattern.id,s.dataset.sub,s.value);const y=window.scrollY,c=document.querySelector('.content').scrollTop;runPattern(true);window.scrollTo(0,y);document.querySelector('.content').scrollTop=c;return}
+const t=e.target.closest&&e.target.closest('[data-take]');if(!t)return;st.takeSel[t.dataset.take]=t.checked;refreshTake()});
 $('pres').addEventListener('toggle',e=>{if(e.target.id==='takedet')st.takeOpen=e.target.open},true);
-$('pres').onclick=e=>{const sh=e.target.closest('[data-shop]');if(sh){shopList(sh.dataset.shop);return}
+$('pres').onclick=e=>{const F=st.forPattern,fill=e.target.closest('[data-subfill]');
+ if(F&&(fill||e.target.closest('[data-subclear]'))){const list=fill?st.subFill:Object.keys(window.__patternSubs(F.id)).map(k=>[k,'']);list.forEach(([from,to])=>window.__setPatternSub(F.id,from,to));runPattern(true);return}
+ if(e.target.closest('[data-back]')){document.querySelector('[data-tab=pattern]').click();window.__showPattern();return}
+ const sh=e.target.closest('[data-shop]');if(sh){shopList(sh.dataset.shop);return}
  if(e.target.closest('[data-take-all]')||e.target.closest('[data-take-none]')){const all=!!e.target.closest('[data-take-all]');(st.takeCands||[]).forEach(c=>{st.takeSel[c.k]=all});runPattern(true);return}
  const o=e.target.closest('[data-pown]'),r=e.target.closest('[data-prm]'),u=e.target.closest('[data-pundo]');
  if(u){undoRemove();return}
@@ -608,7 +660,7 @@ $('cres').onclick=e=>{const d=e.target.closest('[data-del]');if(d){st.cands.spli
 document.querySelector('.bar-tab').onclick=e=>{const a=e.target.closest('.tab-item');if(!a)return;
  document.querySelectorAll('.tab-item').forEach(x=>{x.classList.toggle('active',x===a);x.setAttribute('aria-selected',x===a?'true':'false')});
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+a.dataset.tab));
- $('ttl').textContent=a.querySelector('.tab-label').textContent;window.scrollTo(0,0);document.querySelector('.content').scrollTop=0;$('totop').hidden=true;if(a.dataset.tab==='pattern'&&$('ptxt').value.trim())runPattern()};
+ $('ttl').textContent=a.querySelector('.tab-label').textContent;window.scrollTo(0,0);document.querySelector('.content').scrollTop=0;$('totop').hidden=true;if(a.dataset.tab==='palettes'&&$('ptxt').value.trim())runPattern()};
 (()=>{const S=window.__STATE__||{},items=Array.isArray(S.items)?S.items:[];
  items.forEach(x=>{const k=typeof x==='string'?x:x&&x.k;if(typeof k==='string'&&k.includes('|')&&!st.coll.includes(k)){st.coll.push(k);st.dates[k]=(x&&typeof x==='object'&&typeof x.t==='number')?x.t:null;st.qty[k]=(x&&typeof x==='object'&&Number.isInteger(x.q)&&x.q>=0)?Math.min(999,x.q):1;const l=x&&typeof x==='object'?x.l:null;if(l&&Number.isInteger(l.b)&&Number.isInteger(l.s)&&l.b>=1&&l.s>=1)st.loc[k]={b:l.b,s:l.s}}});
  if(sorters[S.sort])st.sort=S.sort;
@@ -623,7 +675,7 @@ syncBrand();setSrc(find('dmc','304'));renderThreads();renderPats();
 /* accessibility bootstrap */
 (function(){
  document.querySelectorAll('label:not([for])').forEach(l=>{if(l.querySelector('input,select,textarea'))return;const c=l.nextElementSibling;if(c&&c.matches('input,select,textarea')){if(!c.id)c.id='f'+Math.random().toString(36).slice(2,8);l.htmlFor=c.id}});
- const names={code:'Thread number to match',hexin:'Or a hex colour to match',show:'Which brands to show',n:'How many results',tin:'Threads to add, for example dmc 310, anchor 403',pname:'Pattern name',ptxt:'Pattern threads',cin:'Colours to compare',bmode:'Layout order',bsplit:'New compartment for each colour family'};
+ const names={code:'Thread number to match',hexin:'Or a hex colour to match',show:'Which brands to show',n:'How many results',tin:'Threads to add, for example dmc 310, anchor 403',pname:'Palette name',ptxt:'Palette threads',cin:'Colours to compare',bmode:'Layout order',bsplit:'New compartment for each colour family'};
  Object.keys(names).forEach(id=>{const e=document.getElementById(id);if(e&&!e.getAttribute('aria-label')&&!document.querySelector('label[for="'+id+'"]'))e.setAttribute('aria-label',names[id])});
  ['cmsg','cerr'].forEach(id=>{const e=document.getElementById(id);if(e)e.setAttribute('role','alert')});
  const bp=document.getElementById('bplanout');if(bp){bp.setAttribute('role','status');bp.setAttribute('aria-live','polite')}
@@ -652,4 +704,8 @@ syncBrand();setSrc(find('dmc','304'));renderThreads();renderPats();
 })();
 
 // Donation links. Fill in a URL to show the "Support this app" section; leave blank to hide it.
+
+</script>
+<script>
+{{CHART}}
 </script></body></html>

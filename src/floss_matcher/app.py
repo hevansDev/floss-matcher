@@ -10,8 +10,10 @@ from pathlib import Path
 import toga
 from toga.style import Pack
 
+from floss_matcher import library
 from floss_matcher.links import opens_in_browser
 from floss_matcher.page import build_page
+from floss_matcher.pdf_import import PdfImportError
 from floss_matcher.store import EMPTY, normalise
 
 
@@ -19,6 +21,10 @@ class FlossMatcher(toga.App):
     @property
     def collection_file(self) -> Path:
         return Path(self.paths.data) / "collection.json"
+
+    @property
+    def pattern_root(self) -> Path:
+        return Path(self.paths.data) / "patterns"
 
     def load_collection(self) -> dict:
         path = self.collection_file
@@ -57,7 +63,7 @@ class FlossMatcher(toga.App):
     def startup(self):
         self.saved = self.load_collection()
         self.view = toga.WebView(style=Pack(flex=1), on_navigation_starting=self.on_nav)
-        self.view.set_content("https://floss-matcher.invalid/", build_page(self.saved, mobile=toga.platform.current_platform in ("android", "iOS")))
+        self.view.set_content("https://floss-matcher.invalid/", build_page(dict(self.saved, library=library.list_patterns(self.pattern_root)), mobile=toga.platform.current_platform in ("android", "iOS")))
         self.main_window = toga.MainWindow(title=self.formal_name, size=(1180, 800))
         self.main_window.content = self.view
         self.main_window.show()
@@ -65,8 +71,9 @@ class FlossMatcher(toga.App):
 
     async def persist_loop(self):
         """The page keeps window.__collJSON up to date; write it out when it changes."""
+        progress = {}  # pattern id -> what is on disk
         while True:
-            await asyncio.sleep(1)
+            await asyncio.sleep(0.25)
             try:
                 raw = await self.view.evaluate_javascript("window.__collJSON")
                 state = normalise(json.loads(raw)) if raw else None
@@ -79,6 +86,15 @@ class FlossMatcher(toga.App):
                 if await self.view.evaluate_javascript("window.__importReq||0"):
                     await self.view.evaluate_javascript("window.__importReq=0")
                     await self.import_csv()
+                marked = await self.view.evaluate_javascript("window.__progJSON||''")
+                for pattern_id, value in (json.loads(marked) if marked else {}).items():
+                    if progress.get(pattern_id) != value:
+                        library.save_progress(self.pattern_root, pattern_id, value)
+                        progress[pattern_id] = value
+                command = await self.view.evaluate_javascript("window.__chartCmd||''")
+                if command:
+                    await self.view.evaluate_javascript("window.__chartCmd=''")
+                    await self.chart_command(json.loads(command))
             except Exception as exc:  # keep the loop alive through page reloads
                 print(f"collection save skipped: {exc}")
 
@@ -119,6 +135,41 @@ class FlossMatcher(toga.App):
         except Exception as exc:
             msg = json.dumps(f"Couldn't read the file: {exc}")
             await self.view.evaluate_javascript(f"window.__exportDone({msg}, true)")
+
+    async def call_page(self, function, *args):
+        await self.view.evaluate_javascript(f"window.{function}({','.join(json.dumps(x) for x in args)})")
+
+    async def chart_command(self, command):
+        """One request from the Patterns tab: add, open, page, delete or list."""
+        op, root = command.get("op"), self.pattern_root
+        try:
+            if op == "add":
+                await self.add_pattern(str(command.get("brand", "dmc")))
+            elif op == "open":
+                await self.call_page("__chart", *library.load_pattern(root, command["id"]))
+            elif op == "page":
+                uri = library.page_uri(root, command["id"], command["n"])
+                await self.call_page("__chartPage", command["id"], command["n"], uri)
+            elif op in ("delete", "list"):
+                if op == "delete":
+                    library.delete_pattern(root, command["id"])
+                await self.call_page("__library", library.list_patterns(root))
+        except PdfImportError as exc:
+            await self.call_page("__pdfDone", f"Couldn't add it: {exc}.", True)
+        except Exception as exc:
+            await self.call_page("__pdfDone", f"Something went wrong: {exc}", True)
+
+    async def add_pattern(self, brand):
+        path = await self.main_window.dialog(toga.OpenFileDialog("Add pattern PDF", file_types=["pdf"]))
+        if not path:
+            await self.call_page("__pdfDone", "Cancelled.")
+            return
+        await self.call_page("__pdfDone", "Reading the chart…")
+        # A big chart takes a while to read, so keep it off the window's thread.
+        meta = await asyncio.to_thread(library.add_pattern, path, self.pattern_root, brand)
+        await self.call_page("__newPalette", meta["name"], meta["threads"])
+        await self.call_page("__library", library.list_patterns(self.pattern_root))
+        await self.call_page("__chart", meta, {})
 
 
 def main():

@@ -15,16 +15,16 @@ formal_name = "Floss Matcher"
 description = "Compare DMC and Anchor embroidery floss colours"
 sources = ["src/floss_matcher"]
 test_sources = []
-requires = ["toga"]
+requires = ["toga", "pypdf>=5"]
 
 [tool.briefcase.app.floss-matcher.macOS]
-requires = ["toga-cocoa", "std-nslog"]
+requires = ["toga-cocoa", "std-nslog", "pypdfium2==5.0.0"]
 
 [tool.briefcase.app.floss-matcher.linux]
-requires = ["toga-gtk"]
+requires = ["toga-gtk", "pypdfium2==5.0.0"]
 
 [tool.briefcase.app.floss-matcher.windows]
-requires = ["toga-winforms"]
+requires = ["toga-winforms", "pypdfium2==5.0.0"]
 
 [tool.briefcase.app.floss-matcher.android]
 requires = ["toga-android"]

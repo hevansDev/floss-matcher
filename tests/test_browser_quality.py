@@ -6,7 +6,7 @@ import pytest
 
 from conftest import DATA, stash
 
-TABS = ["match", "threads", "pattern", "compare", "sources"]
+TABS = ["match", "threads", "pattern", "palettes", "compare", "sources"]
 WIDTHS = [320, 375, 1280]
 
 
@@ -26,7 +26,7 @@ def fill_every_screen(page):
     page.click("[data-tab=threads]")
     page.evaluate("document.getElementById('boxmenu').open = true")
     page.click("#bplan")
-    page.click("[data-tab=pattern]")
+    page.click("[data-tab=palettes]")
     page.fill("#ptxt", "dmc 310, dmc 321, dmc 3799, dmc 3866, anchor 19, dmc 99999")
     page.click("#pgo")
     page.click("[data-tab=compare]")
@@ -157,7 +157,7 @@ def test_the_page_can_be_zoomed(page):
 def test_the_screens_and_regions_are_labelled_for_screen_readers(open_page):
     page = open_page(busy_state())
     assert page.get_attribute("[role=tablist]", "aria-label")
-    assert page.locator("[role=tab]").count() == 5
+    assert page.locator("[role=tab]").count() == 6
     assert page.locator("[role=main], main").count() >= 1
     assert page.locator("[role=tab][aria-selected=true]").count() == 1
 
@@ -168,9 +168,9 @@ def test_the_tabs_work_from_the_keyboard(open_page):
     page.keyboard.press("Enter")
     assert page.get_attribute("[data-tab=threads]", "aria-selected") == "true"
     assert page.is_visible("#p-threads") and not page.is_visible("#p-match")
-    page.focus("[data-tab=pattern]")
+    page.focus("[data-tab=palettes]")
     page.keyboard.press("Space")
-    assert page.is_visible("#p-pattern")
+    assert page.is_visible("#p-palettes")
 
 
 def test_a_visible_focus_ring_shows_when_tabbing(open_page):
@@ -441,10 +441,10 @@ def long_placed_state(n=40):
     return state, keys
 
 
-def test_tabs_are_called_search_my_stash_patterns_compare_and_about(open_page):
+def test_tabs_are_called_search_my_stash_patterns_palettes_compare_and_about(open_page):
     page = open_page(stash("dmc|310"))
     labels = page.eval_on_selector_all(".tab-label", "els => els.map(e => e.textContent.trim())")
-    assert labels == ["Search", "My stash", "Patterns", "Compare", "About"]
+    assert labels == ["Search", "My stash", "Patterns", "Palettes", "Compare", "About"]
     for tab, title in zip(TABS, labels):
         page.click(f"[data-tab={tab}]")
         assert page.inner_text("#ttl").strip() == title
@@ -572,7 +572,7 @@ def test_the_chosen_appearance_is_saved_and_restored(open_page):
 
 def test_every_screen_is_readable_when_dark_is_forced_on_a_light_device(open_page):
     page = open_page({"v": 2, "items": [], "theme": "dark"}, scheme="light")
-    for tab in ("match", "threads", "pattern", "compare", "sources"):
+    for tab in ("match", "threads", "pattern", "palettes", "compare", "sources"):
         page.click(f"[data-tab={tab}]")
         assert _is_dark(page.evaluate("getComputedStyle(document.querySelector('.content')).backgroundColor")), tab
     low = page.evaluate(CONTRAST_JS)
@@ -583,7 +583,7 @@ def test_every_screen_is_readable_when_dark_is_forced_on_a_light_device(open_pag
 # --- search and entry boxes: left-aligned, and the cursor stays put ----------------------
 
 BOXES = [("match", "#code"), ("match", "#hexin"), ("threads", "#tfind"), ("threads", "#tin"),
-         ("pattern", "#ptxt"), ("compare", "#cin")]
+         ("palettes", "#ptxt"), ("compare", "#cin")]
 
 
 @pytest.mark.parametrize("tab,sel", BOXES)
@@ -609,7 +609,7 @@ def test_the_cursor_stays_in_the_box_after_pressing_enter(open_page, tab, sel, t
 
 @pytest.mark.parametrize("tab,sel,button,text", [("threads", "#tin", "#tadd", "dmc 444"),
                                                  ("compare", "#cin", "#cadd", "dmc 321"),
-                                                 ("pattern", "#ptxt", "#pgo", "dmc 310, dmc 321")])
+                                                 ("palettes", "#ptxt", "#pgo", "dmc 310, dmc 321")])
 def test_the_cursor_returns_to_the_box_after_clicking_its_button(open_page, tab, sel, button, text):
     page = open_page(stash("dmc|310"))
     page.click(f"[data-tab={tab}]")

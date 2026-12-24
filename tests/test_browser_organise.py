@@ -148,7 +148,7 @@ def test_the_location_filter_and_sort_follow_the_layout(open_page):
 # ---- checking a pattern against the stash -------------------------------------------------
 
 def run_pattern(page, text, brand="dmc", threshold=None):
-    page.click("[data-tab=pattern]")
+    page.click("[data-tab=palettes]")
     page.select_option("#pbr", brand)
     if threshold:
         page.select_option("#pthr", threshold)
