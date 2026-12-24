@@ -546,21 +546,22 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
  const {found,bad}=parsePattern($('ptxt').value,$('pbr').value),thr=+$('pthr').value;
  const owned=st.coll.filter(have).map(k=>{const[b,c]=k.split('|');return find(b,c)}).filter(Boolean);
  const res=found.map(p=>{
-  if(have(key(p)))return{p,s:'have'};
   const r=owned.map(o=>({o,d:dE(p.lab,o.lab)})).sort((a,b)=>a.d-b.d),b=r[0];
-  // A substitute you chose for this pattern counts, however close it is: it goes on the pull list, not the shopping list.
-  const want=st.forPattern&&window.__patternSubs(st.forPattern.id)[key(p)],pick=want&&r.find(x=>key(x.o)===want);
-  if(pick)return{p,s:pick.d<1?'same':'close',best:pick,alts:r.filter(x=>x!==pick).slice(0,2)};
+  // A substitute you chose for this pattern counts, however close it is: on the pull list if you own it, else on the shopping list.
+  const want=st.forPattern&&window.__patternSubs(st.forPattern.id)[key(p)],sub=want&&find(...want.split('|'));
+  if(sub){const near=r.slice(0,3),pick=r.find(x=>key(x.o)===want);
+   return pick?{p,s:pick.d<1?'same':'close',best:pick,near,alts:r.filter(x=>x!==pick).slice(0,2)}:{p,s:'none',sub,near,alts:[]}}
+  if(have(key(p)))return{p,s:'have'};
   return b?{p,s:b.d<1?'same':b.d<=thr?'close':'none',best:b,alts:r.slice(1,3)}:{p,s:'none',alts:[]}});
  const by=s=>res.filter(x=>x.s===s),cnt={none:by('none').length,close:by('close').length,same:by('same').length,have:by('have').length};
  const pullT=[...new Map(res.filter(x=>x.s!=='none').map(x=>{const t=x.s==='have'?x.p:x.best.o;return[key(t),t]})).values()];
  pullT.sort((a,b)=>{const la=st.loc[key(a)],lb=st.loc[key(b)];return(la?la.b:1e9)-(lb?lb.b:1e9)||(la?la.s:0)-(lb?lb.s:0)});
  const pull=pullT.map(t=>lbl(t)+' ×'+(st.qty[key(t)]??1)+(st.loc[key(t)]?' ('+locCode(key(t))+')':''));
- const buy=res.filter(x=>x.s==='none').map(x=>lbl(x.p));st.lastBuy=res.filter(x=>x.s==='none').map(x=>x.p);
+ st.lastBuy=[...new Set(res.filter(x=>x.s==='none').map(x=>x.sub||x.p))];const buy=st.lastBuy.map(lbl);
  const meta={have:['Exact','t-p'],same:['Same colour','t-p'],close:['Close','t-b'],none:['No close match','t-n']};
- const row=x=>{const[l,c]=meta[x.s];const use=x.s==='have'?'In your collection · '+sk(key(x.p)):x.best?(x.s==='none'?'Nearest you own: ':'Use ')+lbl(x.best.o)+' ('+sk(key(x.best.o))+') · '+tag(x.best.d)[0].toLowerCase()+(st.showDE?' (ΔE '+x.best.d.toFixed(1)+')':''):'Nothing in My stash yet';
+ const row=x=>{const[l,c]=x.sub?['To buy','t-n']:meta[x.s];const use=x.sub?'Your substitute '+lbl(x.sub)+' isn’t in your stash':x.s==='have'?'In your collection · '+sk(key(x.p)):x.best?(x.s==='none'?'Nearest you own: ':'Use ')+lbl(x.best.o)+' ('+sk(key(x.best.o))+') · '+tag(x.best.d)[0].toLowerCase()+(st.showDE?' (ΔE '+x.best.d.toFixed(1)+')':''):'Nothing in My stash yet';
   const alt=x.alts&&x.alts.length&&x.s!=='have'?'<small>Also: '+x.alts.map(a=>lbl(a.o)+' ('+tag(a.d)[0].toLowerCase()+(st.showDE?', ΔE '+a.d.toFixed(1):'')+')').join(', ')+'</small>':'';
-  const o=x.best&&x.s!=='have'?x.best.o.h:x.p.h;
+  const o=x.sub?x.sub.h:x.best&&x.s!=='have'?x.best.o.h:x.p.h;
   return`<div class="row"><div class="sw pair"><i style="background:${x.p.h}"></i><i style="background:${o}"></i></div>
   <div class="t"><b>${esc(lbl(x.p))}</b><small>${esc(x.p.n)}</small><small>${esc(use)}${esc(x.s==='have'?locSuf(key(x.p)):(x.best?locSuf(key(x.best.o)):''))}</small>${alt}${subChoice(x)}</div>
   <div class="r"><span class="tag ${c}">${l}</span></div>
@@ -590,18 +591,26 @@ function runPattern(keep){if(keep!==true)st.pconf=false;
   ${pull.length?'<small>Pull from your collection, in box order (box·compartment·position): '+esc(pull.join(', '))+'</small>':''}
   ${buy.length?'<small style="color:#b3261e">Still needed: '+esc(buy.join(', '))+'</small>':''}</div>`
   +(buy.length?`<div class="pad" style="background:#fff;border-bottom:1px solid #c8c7cc;display:flex;gap:8px"><button class="btn btn-primary btn-outlined btn-block" data-shop="csv" style="margin:0">Save shopping list (CSV)</button><button class="btn btn-outlined btn-block" data-shop="copy" style="margin:0">Copy list</button></div>`:'')
-  +actions+sec('No close match — flagged','none')+sec('Close','close')+sec('Same colour, other brand or number','same')+sec('Exact — you own these','have')
+  +actions+sec(res.some(x=>x.sub)?'To buy':'No close match — flagged','none')+sec('Close','close')+sec('Same colour, other brand or number','same')+sec('Exact — you own these','have')
   +(bad.length?`<div class="hd">Not recognised (${bad.length})</div><div class="src">${esc(bad.join(', '))}<small>These numbers aren’t in the colour data. Check the spelling, or look them up by hex on the Search tab.</small></div>`:''))}
 // Opened from a pattern, each thread you don't own can be swapped for one you do; the chart then uses it.
 function subBanner(res){const F=st.forPattern;if(!F)return'';const S=window.__patternSubs(F.id),n=res.filter(x=>S[key(x.p)]).length;
  // missing: not in your stash and not yet swapped; each has a closest thread you own unless the stash is empty
  st.subFill=res.filter(x=>x.s!=='have'&&x.best&&!S[key(x.p)]).map(x=>[key(x.p),key(x.best.o)]);
- return`<div class="src" style="border-left:4px solid #007aff"><b>Substitutes for ${esc(F.name)}</b><small>${n?n+' in use. ':''}Choose what to stitch with under any thread below. The pattern updates to match.</small><div class="subacts"><button class="btn btn-primary btn-block" data-subfill="1"${st.subFill.length?'':' disabled'}>Stitch with closest substitutes for all missing</button><button class="btn btn-outlined btn-block" data-subclear="1"${Object.keys(S).length?'':' disabled'}>Clear substitutes</button><button class="btn btn-outlined btn-block" data-back="1">Back to pattern</button></div></div>`}
+ return`<div class="src" style="border-left:4px solid #007aff"><b>Substitutes for ${esc(F.name)}</b><small>${n?n+' in use. ':''}Choose or type what to stitch with under any thread below. The pattern updates to match.</small><div class="subacts"><button class="btn btn-primary btn-block" data-subfill="1"${st.subFill.length?'':' disabled'}>Stitch with closest substitutes for all missing</button><button class="btn btn-outlined btn-block" data-subclear="1"${Object.keys(S).length?'':' disabled'}>Clear substitutes</button><button class="btn btn-outlined btn-block" data-back="1">Back to pattern</button></div></div>`}
 function subChoice(x){const F=st.forPattern;if(!F)return'';const k=key(x.p),now=window.__patternSubs(F.id)[k]||'';
- const opts=(x.best?[x.best,...(x.alts||[])]:[]).map(a=>[key(a.o),lbl(a.o)+' ('+tag(a.d)[0].toLowerCase()+')']);
- if(now&&!opts.some(o=>o[0]===now))opts.push([now,now.replace('|',' ').toUpperCase()]);
- if(!opts.length)return'';
- return`<select data-sub="${esc(k)}" aria-label="Stitch ${esc(lbl(x.p))} with"><option value="">Stitch with ${esc(lbl(x.p))} (original)</option>${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===now?' selected':''}>Stitch with ${esc(o[1])}</option>`).join('')}</select>`}
+ const opts=(x.near||(x.best?[x.best,...(x.alts||[])]:[])).map(a=>[key(a.o),lbl(a.o)+' ('+tag(a.d)[0].toLowerCase()+')']);
+ if(now&&!opts.some(o=>o[0]===now))opts.push([now,lbl(find(...now.split('|')))]);
+ const typed=`<div class="subnum"><input type="text" data-subnum="${esc(k)}" aria-label="Type a substitute for ${esc(lbl(x.p))}" placeholder="Or type a number, e.g. 666" autocomplete="off" autocapitalize="off"><button class="mini wide" data-subuse="${esc(k)}" aria-label="Use typed substitute for ${esc(lbl(x.p))}">Use</button></div><small class="suberr" role="alert" hidden></small>`;
+ if(!opts.length)return typed;
+ return`<select data-sub="${esc(k)}" aria-label="Stitch ${esc(lbl(x.p))} with"><option value="">Stitch with ${esc(lbl(x.p))} (original)</option>${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===now?' selected':''}>Stitch with ${esc(o[1])}</option>`).join('')}</select>`+typed}
+// A typed substitute can be any thread we have colour data for, owned or not.
+function useTyped(input){const F=st.forPattern,k=input.dataset.subnum,v=input.value.trim();if(!F||!v)return;
+ const t=parsePattern(v,k.split('|')[0]).found[0],err=input.closest('.t').querySelector('.suberr');
+ if(!t){err.textContent='“'+v+'” isn’t a thread number we know.';err.hidden=false;return}
+ window.__setPatternSub(F.id,k,key(t)===k?'':key(t));keepScroll()}
+function keepScroll(){const y=window.scrollY,c=document.querySelector('.content').scrollTop;runPattern(true);window.scrollTo(0,y);document.querySelector('.content').scrollTop=c}
+$('pres').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.subnum){e.preventDefault();useTyped(e.target)}});
 window.__openPatternPalette=(id,name,threads)=>{st.forPattern={id,name};st.pundo=null;$('pname').value=name;$('ptxt').value=threads.join(', ');$('pbr').value='dmc';
  document.querySelector('[data-tab=palettes]').click();runPattern()};
 function renderPats(){$('pats').innerHTML=st.patterns.length?'<div class="hd">Saved palettes</div>'+st.patterns.map((q,i)=>{const f=parsePattern(q.text,q.brand||'dmc').found;return`<div class="row"><div class="t"><b>${esc(q.name)}</b><small>${f.length} thread${f.length===1?'':'s'}</small><span class="strip" aria-hidden="true">${f.map(t=>`<i style="background:${t.h}"></i>`).join('')}</span></div><button class="mini" data-load="${i}">Open</button><button class="mini" data-delp="${i}" aria-label="Delete ${esc(q.name)}">×</button></div>`}).join(''):'<div class="note">No saved palettes yet. Type a pattern’s threads above and choose Save as palette, or add a pattern on the Patterns tab.</div>'}
@@ -626,11 +635,12 @@ function refreshTake(){const c=st.takeCands||[],on=c.filter(x=>st.takeSel[x.k]),
  if(s)s.textContent=on.length+' of '+c.length+' ticked';
  if(b){b.disabled=!on.length;b.textContent=on.length?'Take these '+on.length+' thread'+(on.length===1?'':'s')+' out of my stash…':'Tick the threads to take out'}}
 $('pres').addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-sub]');
- if(s&&st.forPattern){window.__setPatternSub(st.forPattern.id,s.dataset.sub,s.value);const y=window.scrollY,c=document.querySelector('.content').scrollTop;runPattern(true);window.scrollTo(0,y);document.querySelector('.content').scrollTop=c;return}
+ if(s&&st.forPattern){window.__setPatternSub(st.forPattern.id,s.dataset.sub,s.value);keepScroll();return}
 const t=e.target.closest&&e.target.closest('[data-take]');if(!t)return;st.takeSel[t.dataset.take]=t.checked;refreshTake()});
 $('pres').addEventListener('toggle',e=>{if(e.target.id==='takedet')st.takeOpen=e.target.open},true);
 $('pres').onclick=e=>{const F=st.forPattern,fill=e.target.closest('[data-subfill]');
  if(F&&(fill||e.target.closest('[data-subclear]'))){const list=fill?st.subFill:Object.keys(window.__patternSubs(F.id)).map(k=>[k,'']);list.forEach(([from,to])=>window.__setPatternSub(F.id,from,to));runPattern(true);return}
+ const typed=e.target.closest('[data-subuse]');if(typed){useTyped(typed.parentNode.querySelector('input'));return}
  if(e.target.closest('[data-back]')){document.querySelector('[data-tab=pattern]').click();window.__showPattern();return}
  const sh=e.target.closest('[data-shop]');if(sh){shopList(sh.dataset.shop);return}
  if(e.target.closest('[data-take-all]')||e.target.closest('[data-take-none]')){const all=!!e.target.closest('[data-take-all]');(st.takeCands||[]).forEach(c=>{st.takeSel[c.k]=all});runPattern(true);return}

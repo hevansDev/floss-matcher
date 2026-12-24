@@ -131,3 +131,24 @@ def test_all_missing_threads_can_be_filled_and_cleared_at_once(open_page):
     assert progress(page)["subs"] == {}
     assert "Still needed" in page.inner_text("#pres")
     assert not page.errors
+
+
+def test_a_substitute_can_be_typed_in(open_page):
+    page = open_page(stash("dmc|310", "dmc|666"))
+    open_chart(page)
+    page.click("#cpal")
+    box = "#pres input[data-subnum='dmc|321']"
+    page.fill(box, "nonsense")
+    page.press(box, "Enter")
+    assert "isn’t a thread number" in page.inner_text("#pres") and not progress(page).get("subs")
+    page.fill(box, "700")
+    page.press(box, "Enter")
+    assert progress(page)["subs"] == {"dmc|321": "dmc|700"}
+    assert "Still needed: DMC 700" in page.inner_text("#pres"), "one you don't own goes on the shopping list"
+    page.fill("#pres input[data-subnum='dmc|310']", "666")
+    page.click("#pres [data-subuse='dmc|310']")
+    assert progress(page)["subs"]["dmc|310"] == "dmc|666", "a thread you own can be swapped too"
+    page.click("#pres [data-back]")
+    legend = page.inner_text("#clegend")
+    assert "DMC 700" in legend and "Instead of DMC 310" in legend
+    assert not page.errors

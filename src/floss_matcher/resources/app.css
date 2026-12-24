@@ -305,3 +305,4 @@ html[data-theme="dark"] .ctools,html[data-theme="dark"] .row.key{background:#1c1
 .row.key .sym img{width:24px;height:24px;background:#fff;vertical-align:middle}
 #pres select[data-sub]{margin:6px 0 0;width:100%;min-height:44px}
 .subacts{display:flex;flex-direction:column;gap:6px;margin-top:8px}.subacts .btn{margin:0;min-height:44px;white-space:normal}
+.subnum{display:flex;gap:6px;margin-top:6px}.subnum input{flex:1;min-width:0}.subnum .mini{min-height:44px}.suberr{color:#b3261e}
