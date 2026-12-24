@@ -101,6 +101,6 @@ cv.addEventListener('pointermove',e=>{if(stroke)paint(cellAt(e));else if(pan){co
 const end=()=>{pan=null;if(!stroke)return;const s=stroke;stroke=null;if(s.keys.length){cur.undo.push(s);save();refresh()}};
 window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
 
-if(S.mobile){$('ppdf').style.display='none';msg('Adding patterns works in the desktop app for now.')}
+if(S.noCharts){$('ppdf').style.display='none';msg('Adding patterns works in the desktop app for now.')}
 renderLibrary();
 })();

@@ -27,7 +27,9 @@ requires = ["toga-gtk", "pypdfium2==5.0.0"]
 requires = ["toga-winforms", "pypdfium2==5.0.0"]
 
 [tool.briefcase.app.floss-matcher.android]
-requires = ["toga-android"]
+# pypdfium2 draws the chart pages. Its Android builds are Arm only, so x86_64 is left out below.
+requires = ["toga-android", "pypdfium2==5.16.0"]
+build_gradle_extra_content = "android.defaultConfig.ndk.abiFilters.remove('x86_64')"
 base_theme = "Theme.MaterialComponents.Light.DarkActionBar"
 build_gradle_dependencies = ["com.google.android.material:material:1.12.0"]
 
